@@ -44,6 +44,12 @@ jobs:
           test "$(ls dist/EkPause.app/Contents/Resources/Sounds/*.wav | wc -l | tr -d ' ')" = "16"
           /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' dist/EkPause.app/Contents/Info.plist
 
+      - name: Smoke-test install script
+        run: |
+          INSTALL_DIR="$RUNNER_TEMP/EkPause-install" ./scripts/install.sh --no-launch
+          test -x "$RUNNER_TEMP/EkPause-install/EkPause.app/Contents/MacOS/EkPause"
+          codesign --verify --deep --strict --verbose=2 "$RUNNER_TEMP/EkPause-install/EkPause.app"
+
       - name: Upload CI app bundle
         uses: actions/upload-artifact@v7
         with:
