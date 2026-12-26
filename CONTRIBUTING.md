@@ -1,13 +1,13 @@
-# Contributing to EyePause
+# Contributing to EkPause
 
-Thanks for considering a contribution! EyePause is a small, dependency-free native macOS app, and
+Thanks for considering a contribution! EkPause is a small, dependency-free native macOS app, and
 bug reports, documentation fixes, design suggestions, and focused pull requests are all welcome.
 
 By participating, you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Ways to help
 
-- **Report a bug:** use the bug report issue template and include your macOS version, EyePause
+- **Report a bug:** use the bug report issue template and include your macOS version, EkPause
   version, and reproduction steps.
 - **Request a feature:** open a feature request issue and describe the problem you want solved.
 - **Improve the app or docs:** open a pull request.
@@ -23,11 +23,11 @@ Requirements:
 - No third-party dependencies, package managers, or network access are required
 
 ```sh
-git clone https://github.com/harshdeepsinghin/eyepause.git
-cd eyepause
+git clone https://github.com/harshdeepsinghin/ekpause.git
+cd ekpause
 
 ./scripts/test.sh          # run the test suite
-./scripts/build-app.sh     # build dist/EyePause.app
+./scripts/build-app.sh     # build dist/EkPause.app
 ./scripts/install.sh       # build, install to /Applications, launch
 ```
 
@@ -36,9 +36,9 @@ paths when needed. On a full Xcode install, plain `swift test` also works.
 
 ## Project layout
 
-- `Sources/EyePauseCore/` — pure state machine and sound catalog; covered by unit tests.
-- `Sources/EyePause/` — AppKit/SwiftUI app, system probes, sound player, settings, stats.
-- `Tests/EyePauseCoreTests/` — swift-testing suites.
+- `Sources/EkPauseCore/` — pure state machine and sound catalog; covered by unit tests.
+- `Sources/EkPause/` — AppKit/SwiftUI app, system probes, sound player, settings, stats.
+- `Tests/EkPauseCoreTests/` — swift-testing suites.
 - `Support/` — `Info.plist`, icon, generated WAV tones.
 - `scripts/` — test, build, icon/sound generators, install, release.
 - `docs/` — design notes, release guide, screenshots.
@@ -47,13 +47,13 @@ paths when needed. On a full Xcode install, plain `swift test` also works.
 
 - **Keep it native and small.** Use Apple frameworks only. Do not add third-party dependencies
   without discussing the need in an issue first.
-- **Keep the core testable.** Timing/state logic belongs in `EyePauseCore` with unit tests in
-  `Tests/EyePauseCoreTests/`. Add a test that fails first, then make it pass.
+- **Keep the core testable.** Timing/state logic belongs in `EkPauseCore` with unit tests in
+  `Tests/EkPauseCoreTests/`. Add a test that fails first, then make it pass.
 - **Respect privacy and purpose limitation.** No analytics, telemetry, network calls, accounts,
   or background uploads. Any new system probe must read only the minimum status needed, be gated
   so it runs only when its feature needs it, avoid requesting TCC permissions or entitlements,
   and be documented in [PRIVACY.md](PRIVACY.md).
-- **Keep it calm.** EyePause should be noticeable without stealing focus, interrupting calls, or
+- **Keep it calm.** EkPause should be noticeable without stealing focus, interrupting calls, or
   nagging. Avoid full-screen takeovers and blocking dialogs.
 - **Accessibility matters.** Give new controls clear labels, sensible keyboard behavior, and
   readable contrast in both light and dark mode.

@@ -10,9 +10,9 @@ body:
   - type: input
     id: version
     attributes:
-      label: EyePause version
+      label: EkPause version
       description: Found in Settings → General → About, or by running the app with --version.
-      placeholder: "1.1.0 (2)"
+      placeholder: "1.2.0 (4)"
     validations:
       required: true
   - type: input
@@ -60,5 +60,5 @@ body:
           required: true
         - label: This is not a security vulnerability (those go through private reporting in SECURITY.md).
           required: true
-        - label: I am using a recent version of EyePause (1.1.x or newer).
+        - label: I am using a recent version of EkPause (1.2.x or newer).
           required: true

@@ -1,5 +1,5 @@
 import Foundation
-import EyePauseCore
+import EkPauseCore
 
 final class AppSettings {
     static let shared = AppSettings()

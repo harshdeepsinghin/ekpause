@@ -19,8 +19,8 @@ echo "==> Running tests"
 echo "==> Building release app (identity: $IDENTITY, universal: $UNIVERSAL)"
 CODESIGN_IDENTITY="$IDENTITY" UNIVERSAL="$UNIVERSAL" ./scripts/build-app.sh
 
-APP="$ROOT/dist/EyePause.app"
-ZIP="$ROOT/dist/EyePause-${VERSION}.zip"
+APP="$ROOT/dist/EkPause.app"
+ZIP="$ROOT/dist/EkPause-${VERSION}.zip"
 
 if [[ "$IDENTITY" != "-" ]]; then
     echo "==> Verifying Developer ID signature"

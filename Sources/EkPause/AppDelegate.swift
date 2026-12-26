@@ -1,5 +1,5 @@
 import AppKit
-import EyePauseCore
+import EkPauseCore
 import SwiftUI
 
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {

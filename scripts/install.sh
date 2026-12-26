@@ -2,15 +2,15 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-DEST="/Applications/EyePause.app"
+DEST="/Applications/EkPause.app"
 
 "$ROOT/scripts/build-app.sh"
 
-if pgrep -x EyePause >/dev/null 2>&1; then
-    pkill -x EyePause || true
+if pgrep -x EkPause >/dev/null 2>&1; then
+    pkill -x EkPause || true
     sleep 1
 fi
 
-ditto "$ROOT/dist/EyePause.app" "$DEST"
+ditto "$ROOT/dist/EkPause.app" "$DEST"
 open "$DEST"
 echo "Installed and launched $DEST"

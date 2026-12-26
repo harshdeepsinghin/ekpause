@@ -8,7 +8,7 @@ import Foundation
 /// - Audio playback is only checked for the natural-break reset after the Mac has been idle for
 ///   the configured reset threshold.
 ///
-/// This keeps EyePause from continuously scanning other apps or audio devices while the user is
+/// This keeps EkPause from continuously scanning other apps or audio devices while the user is
 /// simply working.
 public enum SystemProbe {
     /// Whether suppression context (camera, microphone, fullscreen media) is needed for this tick.

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import EyePauseCore
+@testable import EkPauseCore
 
 @Suite struct AlertSoundTests {
     private static let repoRoot = URL(fileURLWithPath: #filePath)

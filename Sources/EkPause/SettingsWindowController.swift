@@ -1,6 +1,6 @@
 import AppKit
 import Combine
-import EyePauseCore
+import EkPauseCore
 import SwiftUI
 
 extension Notification.Name {

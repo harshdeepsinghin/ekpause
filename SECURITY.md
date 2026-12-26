@@ -4,8 +4,8 @@
 
 | Version | Supported |
 |---|---|
-| 1.1.x | Yes |
-| 1.0.x and older | No |
+| 1.2.x | Yes |
+| 1.1.x and older | No |
 
 ## Reporting a vulnerability
 
@@ -28,8 +28,8 @@ and release before public disclosure.
 
 In scope:
 
-- The EyePause app source, scripts, build/release tooling, and GitHub workflows in this repository.
-- Local privilege, data-exposure, or code-execution issues caused by EyePause.
+- The EkPause app source, scripts, build/release tooling, and GitHub workflows in this repository.
+- Local privilege, data-exposure, or code-execution issues caused by EkPause.
 - Supply-chain issues in the repository's own build or release process.
 
 Out of scope:

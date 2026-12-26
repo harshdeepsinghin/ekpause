@@ -37,16 +37,16 @@ jobs:
 
       - name: Verify bundle
         run: |
-          plutil -lint dist/EyePause.app/Contents/Info.plist
-          plutil -lint dist/EyePause.app/Contents/Resources/PrivacyInfo.xcprivacy
-          codesign --verify --deep --strict --verbose=2 dist/EyePause.app
-          test -x dist/EyePause.app/Contents/MacOS/EyePause
-          test "$(ls dist/EyePause.app/Contents/Resources/Sounds/*.wav | wc -l | tr -d ' ')" = "16"
-          /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' dist/EyePause.app/Contents/Info.plist
+          plutil -lint dist/EkPause.app/Contents/Info.plist
+          plutil -lint dist/EkPause.app/Contents/Resources/PrivacyInfo.xcprivacy
+          codesign --verify --deep --strict --verbose=2 dist/EkPause.app
+          test -x dist/EkPause.app/Contents/MacOS/EkPause
+          test "$(ls dist/EkPause.app/Contents/Resources/Sounds/*.wav | wc -l | tr -d ' ')" = "16"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' dist/EkPause.app/Contents/Info.plist
 
       - name: Upload CI app bundle
         uses: actions/upload-artifact@v7
         with:
-          name: EyePause-ci-${{ github.sha }}
-          path: dist/EyePause.app
+          name: EkPause-ci-${{ github.sha }}
+          path: dist/EkPause.app
           if-no-files-found: error

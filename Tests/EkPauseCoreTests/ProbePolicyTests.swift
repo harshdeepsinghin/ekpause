@@ -1,5 +1,5 @@
 import Testing
-@testable import EyePauseCore
+@testable import EkPauseCore
 
 @Suite struct ProbePolicyTests {
     private let config = BreakConfig(

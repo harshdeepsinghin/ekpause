@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import EyePauseCore
+@testable import EkPauseCore
 
 @Suite struct BreakEngineTests {
     private let base = Date(timeIntervalSince1970: 1_000_000)

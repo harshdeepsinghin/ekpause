@@ -1,6 +1,6 @@
 import AVFoundation
 import AppKit
-import EyePauseCore
+import EkPauseCore
 import Foundation
 import os
 

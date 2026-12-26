@@ -23,7 +23,7 @@ struct WelcomeView: View {
                     Text("\(AppInfo.displayName) is running")
                         .font(.system(size: 19, weight: .semibold, design: .rounded))
                         .foregroundStyle(cream)
-                    Text("20-20-20, without the nagging")
+                    Text("are EkPause lele bhai")
                         .font(.system(size: 12, weight: .medium, design: .rounded))
                         .foregroundStyle(cream.opacity(0.55))
                 }

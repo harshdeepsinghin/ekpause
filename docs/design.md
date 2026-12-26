@@ -1,4 +1,4 @@
-# EyePause — Design
+# EkPause — Design
 
 ## Goal
 A native macOS menu bar app that reliably reminds you to follow the 20-20-20 rule:
@@ -18,7 +18,7 @@ every 20 minutes of active screen time, look 20 feet away for 20 seconds.
 - **Local-first and private:** native system frameworks, zero third-party dependencies, no
   account, no network, no analytics.
 
-> EyePause is a general wellness reminder, not a medical device or a treatment for eye disease.
+> EkPause is a general wellness reminder, not a medical device or a treatment for eye disease.
 
 ## Chosen design: "B-lite"
 - Native Swift (AppKit + SwiftUI), menu bar only (`LSUIElement`), no dependencies.

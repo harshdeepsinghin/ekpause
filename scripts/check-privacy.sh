@@ -34,7 +34,7 @@ if find Sources Support -name '*.entitlements' -print | grep -q .; then
     echo "Unexpected entitlements file found; review least-privilege impact before adding one." >&2
     exit 1
 fi
-if grep -RIn 'SMAppService\|\.register()' Sources/EyePause | grep -v 'LoginItem.swift' | grep -q .; then
+if grep -RIn 'SMAppService\|\.register()' Sources/EkPause | grep -v 'LoginItem.swift' | grep -q .; then
     echo "Login-item APIs must stay isolated in LoginItem.swift and only run on explicit user action." >&2
     exit 1
 fi
@@ -49,7 +49,7 @@ echo "==> Purpose-limited probe call sites"
 python3 - <<'PY'
 from pathlib import Path
 
-source = Path("Sources/EyePause/AppDelegate.swift").read_text()
+source = Path("Sources/EkPause/AppDelegate.swift").read_text()
 for call, gate in [
     ("context.suppressionReason()", "SystemProbe.needsSuppressionCheck"),
     ("context.isAudioPlaying()", "SystemProbe.needsAudioCheck"),
@@ -58,13 +58,13 @@ for call, gate in [
     assert calls == 1, f"Expected exactly one gated {call} call in AppDelegate, found {calls}"
     assert gate in source, f"Missing probe gate {gate} in AppDelegate"
 PY
-if grep -RIn 'context\.\(suppressionReason\|isAudioPlaying\)()' Sources/EyePause | grep -v 'AppDelegate.swift' | grep -q .; then
+if grep -RIn 'context\.\(suppressionReason\|isAudioPlaying\)()' Sources/EkPause | grep -v 'AppDelegate.swift' | grep -q .; then
     echo "System probes must be invoked only from the gated tick in AppDelegate." >&2
     exit 1
 fi
 
 echo "==> Privacy-protective defaults"
-grep -q 'Keys.suppressCalls: true' Sources/EyePause/AppSettings.swift
-grep -q 'Keys.suppressFullscreenMedia: true' Sources/EyePause/AppSettings.swift
+grep -q 'Keys.suppressCalls: true' Sources/EkPause/AppSettings.swift
+grep -q 'Keys.suppressFullscreenMedia: true' Sources/EkPause/AppSettings.swift
 
 echo "Privacy checks passed."

@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for helping improve EyePause! Please describe the problem you want solved before jumping to a specific implementation.
+        Thanks for helping improve EkPause! Please describe the problem you want solved before jumping to a specific implementation.
   - type: textarea
     id: problem
     attributes:
@@ -18,7 +18,7 @@ body:
     id: proposal
     attributes:
       label: Proposed solution
-      description: What would you like EyePause to do?
+      description: What would you like EkPause to do?
     validations:
       required: true
   - type: textarea
@@ -46,5 +46,5 @@ body:
       options:
         - label: I searched existing issues and discussions before opening this one.
           required: true
-        - label: This request respects EyePause's local-only, no-account, no-network approach.
+        - label: This request respects EkPause's local-only, no-account, no-network approach.
           required: true

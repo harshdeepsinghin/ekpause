@@ -1,10 +1,22 @@
 # Changelog
 
-All notable changes to EyePause are documented here. The format is based on
+All notable changes to EkPause are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [1.2.0] - 2026-12-27
+
+### Changed
+
+- **Rebranded from EyePause to EkPause.** App bundle, executable, SwiftPM products, scripts,
+  release archives (`EkPause-<version>.zip`), documentation, and GitHub links now use EkPause.
+  The bundle identifier intentionally remains `com.eyepause.app` so existing preferences, daily
+  stats, and login-item registration carry over.
+- Adopted the tagline **“are EkPause lele bhai”** in the README and welcome card.
+- Refreshed screenshots for the EkPause name and tagline.
+- Updated supported version, issue templates, and release examples for 1.2.x.
 
 ## [1.1.1] - 2026-12-22
 
@@ -15,7 +27,7 @@ All notable changes to EyePause are documented here. The format is based on
   output is checked for natural-break resets only after idle reaches the away-reset threshold,
   and for a fullscreen browser only while that browser is frontmost and playing audio. Probe
   results stay in memory and are never persisted. Added unit-tested `SystemProbe` policy in
-  `EyePauseCore`.
+  `EkPauseCore`.
 - **Enforced privacy guarantees:** new `scripts/check-privacy.sh` (run in CI and before releases)
   verifies the privacy manifest, rejects permission usage descriptions, entitlements, and
   network/telemetry APIs, checks privacy-protective defaults, and asserts system probes are only
@@ -55,7 +67,7 @@ All notable changes to EyePause are documented here. The format is based on
 - Centralized product metadata in `AppInfo` and `LoginItem`.
 - Expanded `Info.plist` metadata, copyright/license notice, single-instance guard, and encryption
   declaration.
-- Alert sound catalog and bundled original tones are now part of the tested `EyePauseCore` module.
+- Alert sound catalog and bundled original tones are now part of the tested `EkPauseCore` module.
 - Countdown counts real screen time; brief idle while reading or watching no longer freezes or
   resets it.
 
@@ -79,7 +91,8 @@ All notable changes to EyePause are documented here. The format is based on
   countdown, 10-second heads-up pill, non-modal 440×320 rest card, snooze, pause, call/fullscreen
   suppression, lock/sleep/away handling, welcome card, daily stats, and unit-tested break engine.
 
-[Unreleased]: https://github.com/harshdeepsinghin/eyepause/compare/v1.1.1...HEAD
-[1.1.1]: https://github.com/harshdeepsinghin/eyepause/releases/tag/v1.1.1
-[1.1.0]: https://github.com/harshdeepsinghin/eyepause/releases/tag/v1.1.0
-[1.0.0]: https://github.com/harshdeepsinghin/eyepause/releases/tag/v1.0.0
+[Unreleased]: https://github.com/harshdeepsinghin/ekpause/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/harshdeepsinghin/ekpause/releases/tag/v1.2.0
+[1.1.1]: https://github.com/harshdeepsinghin/ekpause/releases/tag/v1.1.1
+[1.1.0]: https://github.com/harshdeepsinghin/ekpause/releases/tag/v1.1.0
+[1.0.0]: https://github.com/harshdeepsinghin/ekpause/releases/tag/v1.0.0

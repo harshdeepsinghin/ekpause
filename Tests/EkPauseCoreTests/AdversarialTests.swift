@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EyePauseCore
+@testable import EkPauseCore
 
 @Suite struct AdversarialTests {
     private let base = Date(timeIntervalSince1970: 1_000_000)

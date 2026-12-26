@@ -1,19 +1,21 @@
-# EyePause
+# EkPause
 
 **A calm, native macOS menu-bar reminder for the 20-20-20 rule: every 20 minutes, look 20 feet
 away for 20 seconds.**
 
-[![CI](https://github.com/harshdeepsinghin/eyepause/actions/workflows/ci.yml/badge.svg)](https://github.com/harshdeepsinghin/eyepause/actions/workflows/ci.yml)
+**are EkPause lele bhai** — formerly EyePause.
+
+[![CI](https://github.com/harshdeepsinghin/ekpause/actions/workflows/ci.yml/badge.svg)](https://github.com/harshdeepsinghin/ekpause/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![macOS 13+](https://img.shields.io/badge/macOS-13%2B-lightgrey.svg)](#requirements)
 [![Swift 5.9+](https://img.shields.io/badge/Swift-5.9%2B-orange.svg)](Package.swift)
-[![Latest release](https://img.shields.io/github/v/release/harshdeepsinghin/eyepause)](https://github.com/harshdeepsinghin/eyepause/releases)
+[![Latest release](https://img.shields.io/github/v/release/harshdeepsinghin/ekpause)](https://github.com/harshdeepsinghin/ekpause/releases)
 
 <p align="center">
-  <img src="docs/screenshots/overlay-resting.png" alt="EyePause rest card with a 20 second countdown ring, the message Look 20 feet away, and Snooze and Skip buttons" width="440">
+  <img src="docs/screenshots/overlay-resting.png" alt="EkPause rest card with a 20 second countdown ring, the message Look 20 feet away, and Snooze and Skip buttons" width="440">
 </p>
 
-EyePause is a free, open-source macOS menu-bar app built with Swift, AppKit, and SwiftUI. It has
+EkPause (formerly EyePause) is a free, open-source macOS menu-bar app built with Swift, AppKit, and SwiftUI. It has
 **zero third-party dependencies**, makes **no network calls**, and keeps all settings and stats on
 your Mac.
 
@@ -45,14 +47,14 @@ your Mac.
 
 | Heads-up pill | Welcome card |
 |---|---|
-| <img src="docs/screenshots/pill.png" alt="Heads-up pill: Break in 10s, Now and Snooze buttons" width="420"> | <img src="docs/screenshots/welcome.png" alt="Welcome card explaining EyePause" width="420"> |
+| <img src="docs/screenshots/pill.png" alt="Heads-up pill: Break in 10s, Now and Snooze buttons" width="420"> | <img src="docs/screenshots/welcome.png" alt="Welcome card explaining EkPause" width="420"> |
 | **Rest finished** | **Long break** |
 | <img src="docs/screenshots/overlay-completed.png" alt="Eyes rested card with a check mark" width="420"> | <img src="docs/screenshots/overlay-long.png" alt="Long break card with a step-away tip" width="420"> |
 
 <p align="center">
-  <img src="docs/screenshots/settings-sounds.png" alt="EyePause Settings, Sounds tab, showing alert sound controls and grouped sound list" width="300">
-  <img src="docs/screenshots/settings-breaks.png" alt="EyePause Settings, Breaks tab, showing interval, rest, long break, and behavior controls" width="300">
-  <img src="docs/screenshots/settings-general.png" alt="EyePause Settings, General tab, showing menu bar and startup controls" width="300">
+  <img src="docs/screenshots/settings-sounds.png" alt="EkPause Settings, Sounds tab, showing alert sound controls and grouped sound list" width="300">
+  <img src="docs/screenshots/settings-breaks.png" alt="EkPause Settings, Breaks tab, showing interval, rest, long break, and behavior controls" width="300">
+  <img src="docs/screenshots/settings-general.png" alt="EkPause Settings, General tab, showing menu bar and startup controls" width="300">
 </p>
 
 ## Requirements
@@ -66,8 +68,8 @@ your Mac.
 ### Option 1: Download a release
 
 Grab the latest universal build (Apple Silicon + Intel) from
-[GitHub Releases](https://github.com/harshdeepsinghin/eyepause/releases). Unzip it, move
-`EyePause.app` to `/Applications`, and open it. Look for the **eye icon** in the menu bar — EyePause
+[GitHub Releases](https://github.com/harshdeepsinghin/ekpause/releases). Unzip it, move
+`EkPause.app` to `/Applications`, and open it. Look for the **eye icon** in the menu bar — EkPause
 has no Dock icon.
 
 > **Signing note:** Release builds are ad-hoc signed and not notarized unless a Developer ID build
@@ -77,16 +79,16 @@ has no Dock icon.
 ### Option 2: Build from source
 
 ```sh
-git clone https://github.com/harshdeepsinghin/eyepause.git
-cd eyepause
+git clone https://github.com/harshdeepsinghin/ekpause.git
+cd ekpause
 ./scripts/install.sh
 ```
 
-`install.sh` builds a release app for your Mac's architecture, copies `EyePause.app` to
+`install.sh` builds a release app for your Mac's architecture, copies `EkPause.app` to
 `/Applications`, and launches it. To build without installing:
 
 ```sh
-./scripts/build-app.sh            # dist/EyePause.app (host architecture)
+./scripts/build-app.sh            # dist/EkPause.app (host architecture)
 UNIVERSAL=1 ./scripts/build-app.sh # universal app (Apple Silicon + Intel)
 ```
 
@@ -111,7 +113,7 @@ A skipped or snoozed break is logged as such; only completed rests count as done
   snooze, long-break cadence and length, away-reset threshold, strict mode, call/fullscreen
   suppression toggles, alert sounds on/off, grouped **Alert sound** submenu with previews and
   **Test sound**, **Show countdown**, **Open at Login**, today's stats, **Settings…** (⌘,), and
-  **Quit EyePause** (⌘Q).
+  **Quit EkPause** (⌘Q).
 - **Settings → General:** menu-bar countdown, Open at Login, About/version.
 - **Settings → Breaks:** interval, rest duration, snooze, long breaks, away reset, strict mode,
   call and fullscreen suppression.
@@ -123,7 +125,7 @@ A skipped or snoozed break is logged as such; only completed rests count as done
 - **macOS built-in (14):** Tink, Glass (default), Ping, Pop, Purr, Hero, Submarine, Bottle, Blow,
   Funk, Basso, Sosumi, Frog, Morse. These are loaded from `/System/Library/Sounds` on your Mac and
   are not redistributed.
-- **EyePause originals (16):** Aurora, Soft Bell, Harp, Kalimba, Marimba, Music Box, Daybreak,
+- **EkPause originals (16):** Aurora, Soft Bell, Harp, Kalimba, Marimba, Music Box, Daybreak,
   Sunrise, Singing Bowl, Wind Chimes, Triangle, Dewdrop, Bubble, Rise, Settle, Woodblock. These are
   generated deterministically by [`scripts/make-sounds.swift`](scripts/make-sounds.swift) and
   bundled as WAV files.
@@ -155,8 +157,8 @@ defaults; the raw SwiftPM binary uses the same ID as a named suite).
 
 ## Privacy, purpose limitation and permissions
 
-EyePause collects **no data** and makes **no network requests**. Preferences and daily counts stay
-in local `UserDefaults`; diagnostic messages go only to the local unified log. EyePause does not
+EkPause collects **no data** and makes **no network requests**. Preferences and daily counts stay
+in local `UserDefaults`; diagnostic messages go only to the local unified log. EkPause does not
 request Screen Recording, Accessibility, microphone, or camera permissions and never records
 audio, video, or screen contents.
 
@@ -190,7 +192,7 @@ for camera-in-use detection; the full rationale and signal-by-signal purpose tab
   ScreenCaptureKit pipelines may ignore it. Call/video suppression is the primary safeguard.
 - **Menu-bar item in fullscreen spaces:** macOS hides menu-bar extras while you are in another
   app's fullscreen space. Heads-up pills and break cards still appear above fullscreen apps.
-- **Escape only applies after clicking the card:** EyePause never installs a global keyboard grab.
+- **Escape only applies after clicking the card:** EkPause never installs a global keyboard grab.
 - **Overlay placement** follows the display containing the frontmost app's largest window, falling
   back to the pointer's display. If no display is attached, transient panels are skipped safely.
 - **Audio detection** is per-process on macOS 14.4+ and falls back to default-output-device state on
@@ -203,7 +205,7 @@ for camera-in-use detection; the full rationale and signal-by-signal purpose tab
 ```sh
 ./scripts/test.sh                  # 107 tests (swift-testing; works with CommandLineTools only)
 ./scripts/check-privacy.sh         # privacy manifest, permissions, network/telemetry and defaults audit
-./scripts/build-app.sh             # ad-hoc signed dist/EyePause.app
+./scripts/build-app.sh             # ad-hoc signed dist/EkPause.app
 UNIVERSAL=1 ./scripts/build-app.sh # universal arm64 + x86_64 build
 ./scripts/install.sh               # build, install to /Applications, launch
 ./scripts/release.sh               # tests + universal build + zip + SHA-256 in dist/
@@ -234,14 +236,14 @@ Dev-only flags:
 
 ### Project layout
 
-- `Sources/EyePauseCore/BreakEngine.swift` — pure time/state machine (unit-tested).
-- `Sources/EyePauseCore/ProbePolicy.swift` — purpose-limited gating for optional system probes.
-- `Sources/EyePauseCore/AlertSound.swift` — 30-sound catalog (system + bundled originals).
-- `Sources/EyePause/` — AppKit status bar, SwiftUI cards/pill/welcome/Settings, SoundPlayer,
+- `Sources/EkPauseCore/BreakEngine.swift` — pure time/state machine (unit-tested).
+- `Sources/EkPauseCore/ProbePolicy.swift` — purpose-limited gating for optional system probes.
+- `Sources/EkPauseCore/AlertSound.swift` — 30-sound catalog (system + bundled originals).
+- `Sources/EkPause/` — AppKit status bar, SwiftUI cards/pill/welcome/Settings, SoundPlayer,
   SystemContext, AppSettings/AppInfo/LoginItem, stats.
 - `Support/` — `Info.plist`, `PrivacyInfo.xcprivacy`, `AppIcon.icns`, and the 16 generated WAV
   tones in `Support/Sounds/`.
-- `Tests/EyePauseCoreTests/` — engine, sound catalog, and probe-policy test suites (107 cases).
+- `Tests/EkPauseCoreTests/` — engine, sound catalog, and probe-policy test suites (107 cases).
 - `scripts/` — test wrapper, privacy audit, app bundling, icon/sound generators, install, release.
 - `docs/design.md` — design rationale and architecture notes.
 - `docs/RELEASING.md` — maintainer release and notarization guide.
@@ -256,7 +258,7 @@ guidelines, and the pull request checklist. By participating you agree to the
 
 ## License and notices
 
-EyePause is free and open-source software released under the [MIT License](LICENSE).
+EkPause is free and open-source software released under the [MIT License](LICENSE).
 Copyright © 2026 Harshdeep Singh.
 
 - [PRIVACY.md](PRIVACY.md) — privacy policy
@@ -265,9 +267,9 @@ Copyright © 2026 Harshdeep Singh.
   original tones
 - [CHANGELOG.md](CHANGELOG.md) — release history
 
-**Medical disclaimer:** EyePause is a general wellness reminder, not a medical device, and is not
+**Medical disclaimer:** EkPause is a general wellness reminder, not a medical device, and is not
 a substitute for professional eye care. If you experience eye pain, persistent strain, or vision
 changes, consult a qualified eye-care professional.
 
-EyePause is an independent project and is not affiliated with, sponsored by, or endorsed by Apple
+EkPause is an independent project and is not affiliated with, sponsored by, or endorsed by Apple
 Inc.

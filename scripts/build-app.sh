@@ -26,21 +26,21 @@ else
     swift build -c release
     BIN_DIR="$(swift build -c release --show-bin-path 2>/dev/null | tail -n 1)"
 fi
-BIN="$BIN_DIR/EyePause"
+BIN="$BIN_DIR/EkPause"
 if [[ ! -x "$BIN" ]]; then
-    BIN="$ROOT/.build/release/EyePause"
+    BIN="$ROOT/.build/release/EkPause"
 fi
 if [[ ! -x "$BIN" ]]; then
-    echo "Could not locate the built EyePause binary" >&2
+    echo "Could not locate the built EkPause binary" >&2
     exit 1
 fi
 
 plutil -lint "$ROOT/Support/Info.plist" >/dev/null
 plutil -lint "$ROOT/Support/PrivacyInfo.xcprivacy" >/dev/null
 
-APP="$ROOT/dist/EyePause.app"
+APP="$ROOT/dist/EkPause.app"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources/Sounds"
-cp -f "$BIN" "$APP/Contents/MacOS/EyePause"
+cp -f "$BIN" "$APP/Contents/MacOS/EkPause"
 cp -f "$ROOT/Support/Info.plist" "$APP/Contents/Info.plist"
 cp -f "$ROOT/Support/PrivacyInfo.xcprivacy" "$APP/Contents/Resources/PrivacyInfo.xcprivacy"
 cp -f "$ROOT/Support/AppIcon.icns" "$APP/Contents/Resources/AppIcon.icns"
