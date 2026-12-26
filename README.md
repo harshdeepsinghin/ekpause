@@ -5,6 +5,9 @@ away for 20 seconds.**
 
 **are EkPause lele bhai** *(come on, take EkPause bro)*
 
+Every 20 minutes of screen time, look 20 feet away for 20 seconds — and it stays quiet during
+calls, full-screen video, and presentations.
+
 [![CI](https://github.com/harshdeepsinghin/ekpause/actions/workflows/ci.yml/badge.svg)](https://github.com/harshdeepsinghin/ekpause/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![macOS 13+](https://img.shields.io/badge/macOS-13%2B-lightgrey.svg)](#requirements)
@@ -14,6 +17,40 @@ away for 20 seconds.**
 <p align="center">
   <img src="docs/screenshots/overlay-resting.png" alt="EkPause rest card with a 20 second countdown ring, the message Look 20 feet away, and Snooze and Skip buttons" width="440">
 </p>
+
+## Install
+
+### Download the app (most people)
+
+Grab the latest universal release (Apple Silicon + Intel) from
+[GitHub Releases](https://github.com/harshdeepsinghin/ekpause/releases/latest) and follow the
+step-by-step [install guide](docs/INSTALL.md) — it covers checksum verification and the one-time
+macOS first-launch approval.
+
+### Build from source (for developers)
+
+Requires Xcode Command Line Tools (`xcode-select --install`) with Swift 5.9+. A locally built app
+opens with no Gatekeeper prompt.
+
+```sh
+git clone --depth 1 --branch v1.2.2 https://github.com/harshdeepsinghin/ekpause.git && cd ekpause && ./scripts/install.sh
+```
+
+## Why EkPause
+
+- **Counts real screen time** — reading a long page or watching a windowed video still counts;
+  genuine time away, a lock, or sleep resets the cycle.
+- **Quiet when it should be** — holds breaks during calls, recordings, presentations, video
+  players, and audio-playing full-screen browsers; a fresh heads-up appears as soon as you are
+  free.
+- **Private by design** — no account, analytics, ads, crash uploader, or network code. No TCC
+  permissions, no entitlements, no background login item unless you opt in. See
+  [PRIVACY.md](PRIVACY.md).
+
+**Why isn't it notarized yet?** Apple notarization needs a paid Apple Developer Program membership
+($99/year); EkPause is a volunteer MIT project. Release builds are ad-hoc signed — see
+[INSTALL.md](docs/INSTALL.md) for first-launch steps, or build from source for a prompt-free
+install.
 
 EkPause is a free, open-source macOS menu-bar app built with Swift, AppKit, and SwiftUI. It has
 **zero third-party dependencies**, makes **no network calls**, and keeps all settings and stats on
@@ -60,37 +97,9 @@ your Mac.
 ## Requirements
 
 - macOS 13 Ventura or later
-- Xcode or Xcode Command Line Tools with Swift 5.9+ (Swift 6 works)
+- Downloading the release needs no build tools; building from source needs Xcode or Xcode Command
+  Line Tools with Swift 5.9+ (Swift 6 works)
 - No third-party packages, accounts, or network access
-
-## Install
-
-### Option 1: Download a release
-
-Grab the latest universal build (Apple Silicon + Intel) from
-[GitHub Releases](https://github.com/harshdeepsinghin/ekpause/releases). Unzip it, move
-`EkPause.app` to `/Applications`, and open it. Look for the **eye icon** in the menu bar — EkPause
-has no Dock icon.
-
-> **Signing note:** Release builds are ad-hoc signed and not notarized unless a Developer ID build
-> is attached. On another Mac, macOS may block the first launch. Allow it in **System Settings →
-> Privacy & Security → Open Anyway**, or build from source (below) for a local build.
-
-### Option 2: Build from source
-
-```sh
-git clone https://github.com/harshdeepsinghin/ekpause.git
-cd ekpause
-./scripts/install.sh
-```
-
-`install.sh` builds a release app for your Mac's architecture, copies `EkPause.app` to
-`/Applications`, and launches it. To build without installing:
-
-```sh
-./scripts/build-app.sh            # dist/EkPause.app (host architecture)
-UNIVERSAL=1 ./scripts/build-app.sh # universal app (Apple Silicon + Intel)
-```
 
 ## How it works
 
