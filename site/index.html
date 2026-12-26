@@ -78,6 +78,7 @@
     box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45);
   }
   .hero-visual img { display: block; width: 100%; height: auto; border-radius: 14px; }
+  .hero-visual .demo-anim { display: none; }
 
   section { padding: 44px 0; }
   .section-head { margin-bottom: 22px; }
@@ -153,6 +154,10 @@
     .shots { grid-template-columns: 1fr; }
     nav.top { gap: 12px; }
   }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-visual .demo-static { display: none; }
+    .hero-visual .demo-anim { display: block; }
+  }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -190,7 +195,8 @@
         </div>
       </div>
       <div class="hero-visual">
-        <img id="hero-demo" src="assets/overlay-resting.png" width="880" height="640" alt="EkPause rest card showing a 20 second countdown ring, the message Look 20 feet away, and Snooze and Skip buttons.">
+        <img class="demo-static" src="assets/demo-poster.png" width="640" height="466" alt="EkPause demo: a heads-up pill counts down, then a rest card counts 20 seconds to zero and ends on Eyes rested.">
+        <img class="demo-anim" src="assets/demo.gif" width="640" height="466" alt="EkPause demo: a heads-up pill counts down, then a rest card counts 20 seconds to zero and ends on Eyes rested.">
       </div>
     </section>
 

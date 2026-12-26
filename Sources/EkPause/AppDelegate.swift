@@ -66,6 +66,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             }
             return
         }
+        if let index = args.firstIndex(of: "--render-demo-frames"), index + 1 < args.count {
+            let directory = args[index + 1]
+            Task { @MainActor in
+                self.renderDemoFrames(to: directory)
+                NSApp.terminate(nil)
+            }
+            return
+        }
 
         setupStatusItem()
         observeDisplaySleep()
@@ -133,6 +141,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
       --preview-completed    Show the “Eyes rested” card (dev)
       --preview-pill         Show the heads-up pill (dev)
       --render-preview DIR   Render UI states to PNGs in DIR and exit (dev)
+      --render-demo-frames DIR  Render deterministic demo frames in DIR and exit (dev)
     """
 
     private func startTimer() {
@@ -345,6 +354,77 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             }
             window.orderOut(nil)
         }
+    }
+
+    /// Deterministic frames for the README/site demo loop: a heads-up pill, each second of a
+    /// 20 s rest card, and the completed card. `scripts/make-demo-gif.sh` assembles them.
+    @MainActor
+    private func renderDemoFrames(to directory: String) {
+        let dir = URL(fileURLWithPath: directory, isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+
+        let now = Date()
+        let pill = HeadsUpModel(
+            seconds: 10,
+            snoozeAvailable: true,
+            snoozeLabel: "2 min",
+            restSeconds: 20,
+            onStartNow: {},
+            onSnooze: {}
+        )
+        let canvasSize = NSSize(width: 640, height: 466)
+        save(
+            demoCanvas(HeadsUpPillView(model: pill), scale: 600.0 / 430.0),
+            size: canvasSize,
+            to: dir.appendingPathComponent("pill.png")
+        )
+
+        let total: TimeInterval = 20
+        for remaining in (1...Int(total)).reversed() {
+            let model = OverlayModel(
+                total: total,
+                startedAt: now.addingTimeInterval(-(total - TimeInterval(remaining))),
+                isStrict: false,
+                snoozeAvailable: true,
+                snoozeLabel: "2 min",
+                tip: "Find something far away and let your focus soften.",
+                onSkip: {},
+                onSnooze: {}
+            )
+            save(
+                demoCanvas(BreakOverlayView(model: model), scale: 600.0 / 440.0),
+                size: canvasSize,
+                to: dir.appendingPathComponent(String(format: "rest-%02d.png", remaining))
+            )
+        }
+
+        let completed = OverlayModel(
+            total: total,
+            startedAt: now.addingTimeInterval(-total),
+            isStrict: false,
+            snoozeAvailable: true,
+            snoozeLabel: "2 min",
+            tip: "",
+            onSkip: {},
+            onSnooze: {}
+        )
+        completed.mode = .completed
+        save(
+            demoCanvas(BreakOverlayView(model: completed), scale: 600.0 / 440.0),
+            size: canvasSize,
+            to: dir.appendingPathComponent("completed.png")
+        )
+    }
+
+    /// Fixed 640×466 dark stage shared by every demo frame so the assembled GIF has one size.
+    private func demoCanvas<Content: View>(_ content: Content, scale: CGFloat) -> some View {
+        ZStack {
+            Color(red: 0.047, green: 0.071, blue: 0.078)
+            content
+                .environment(\.colorScheme, .dark)
+                .scaleEffect(scale)
+        }
+        .frame(width: 640, height: 466)
     }
 
     @MainActor

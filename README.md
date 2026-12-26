@@ -15,7 +15,7 @@ calls, full-screen video, and presentations.
 [![Latest release](https://img.shields.io/github/v/release/harshdeepsinghin/ekpause)](https://github.com/harshdeepsinghin/ekpause/releases)
 
 <p align="center">
-  <img src="docs/screenshots/overlay-resting.png" alt="EkPause rest card with a 20 second countdown ring, the message Look 20 feet away, and Snooze and Skip buttons" width="440">
+  <img src="docs/screenshots/demo.gif" alt="EkPause demo: a heads-up pill counts down, then the rest card counts 20 seconds to zero and ends on Eyes rested" width="560">
 </p>
 
 ## Install

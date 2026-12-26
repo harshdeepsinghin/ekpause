@@ -16,6 +16,8 @@ All notable changes to EkPause are documented here. The format is based on
   allowlist exactly that URL).
 - Reworked first-run welcome card: explains the 20-20-20 loop, offers a try-break action using
   the configured rest length, and states "No permissions. No account. No network."
+- Animated demo loop (heads-up pill → 20-second countdown → "Eyes rested") in the README and
+  landing page, generated reproducibly by `scripts/make-demo-gif.sh` (dev-only, ffmpeg).
 - Releasing runbook sections for a one-time release-notes refresh, GitHub Pages setup, and a
   notarization-if-funded checklist; README Support section.
 
