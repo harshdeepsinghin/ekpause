@@ -12,7 +12,7 @@ body:
     attributes:
       label: EkPause version
       description: Found in Settings → General → About, or by running the app with --version.
-      placeholder: "1.2.1 (5)"
+      placeholder: "1.2.2 (6)"
     validations:
       required: true
   - type: input

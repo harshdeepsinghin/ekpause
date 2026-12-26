@@ -3,7 +3,7 @@
 **A calm, native macOS menu-bar reminder for the 20-20-20 rule: every 20 minutes, look 20 feet
 away for 20 seconds.**
 
-**are EkPause lele bhai** *(come on, take an EkPause, bro)*
+**are EkPause lele bhai** *(come on, take EkPause bro)*
 
 [![CI](https://github.com/harshdeepsinghin/ekpause/actions/workflows/ci.yml/badge.svg)](https://github.com/harshdeepsinghin/ekpause/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
