@@ -266,6 +266,17 @@ guidelines, and the pull request checklist. By participating you agree to the
 [Code of Conduct](CODE_OF_CONDUCT.md). Please report security issues privately as described in
 [SECURITY.md](SECURITY.md).
 
+## Support
+
+EkPause is free and maintained in spare time. If it helps your eyes, the best ways to help are
+starring or sharing the repository and reporting bugs with the issue templates. There is no paid
+tier.
+
+Release builds are ad-hoc signed because Apple notarization requires an annual $99 Apple
+Developer Program membership; this is a volunteer MIT project. If GitHub Sponsors is enabled on
+the repository later, any sponsorship will go toward that fee and will be linked here once active
+(maintainer: enable Sponsors and add `.github/FUNDING.yml` with `github: harshdeepsinghin`).
+
 ## License and notices
 
 EkPause is free and open-source software released under the [MIT License](LICENSE).

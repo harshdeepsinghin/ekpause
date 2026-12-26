@@ -6,6 +6,30 @@ All notable changes to EkPause are documented here. The format is based on
 
 ## [Unreleased]
 
+### Added
+
+- Value-first README and [`docs/INSTALL.md`](docs/INSTALL.md) install guide covering both the
+  download + first-launch path and the source build; free static landing page in `site/` deployed
+  with GitHub Pages.
+- **View Releases on GitHub…** menu item and Settings About link: opens the Releases page in your
+  default browser only when you choose it (no network code in the app; privacy audit updated to
+  allowlist exactly that URL).
+- Reworked first-run welcome card: explains the 20-20-20 loop, offers a try-break action using
+  the configured rest length, and states "No permissions. No account. No network."
+- Releasing runbook sections for a one-time release-notes refresh, GitHub Pages setup, and a
+  notarization-if-funded checklist; README Support section.
+
+### Changed
+
+- `scripts/install.sh` hardened: checks macOS 13+ and Xcode Command Line Tools, supports
+  `INSTALL_DIR` / `--no-launch`, replaces an existing install without leaving duplicate copies,
+  quits a running app before replacing it, and prints the installed path/version. CI smoke-tests
+  the installer.
+- README front page restructured around the download and source paths, with a release-tag-pinned
+  install command checked against the app version in CI.
+- Generated release notes now include the value promise, download/install links, and the pinned
+  source command.
+
 ## [1.2.2] - 2026-12-27
 
 ### Changed
