@@ -275,6 +275,17 @@ struct SettingsView: View {
                     }
                 }
 
+                card("Break card") {
+                    pickerRow("Size", subtitle: "Size of the break card on screen.") {
+                        Picker("Break card size", selection: model.binding(\.breakCardSize)) {
+                            ForEach([BreakCardSize.compact, .standard, .large], id: \.self) { size in
+                                Text(cardSizeTitle(size)).tag(size)
+                            }
+                        }
+                        .labelsHidden()
+                    }
+                }
+
                 card("Away reset") {
                     pickerRow("Count as a natural break", subtitle: "No input and no audio playing, a locked screen, or sleep for this long starts a fresh cycle.") {
                         Picker("Away reset", selection: model.binding(\.idleResetSeconds)) {
@@ -439,6 +450,16 @@ struct SettingsView: View {
                 .labelsHidden()
                 .pickerStyle(.menu)
                 .frame(width: 180)
+        }
+    }
+
+    private func cardSizeTitle(_ size: BreakCardSize) -> String {
+        switch size {
+        case .compact: return "Compact"
+        case .standard: return "Standard"
+        case .large: return "Large"
+        case .fullScreenDim: return "Full screen — dim"
+        case .fullScreenTakeover: return "Full screen — takeover"
         }
     }
 

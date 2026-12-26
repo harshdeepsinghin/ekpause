@@ -125,8 +125,8 @@ A skipped or snoozed break is logged as such; only completed rests count as done
   **Test sound**, **Show countdown**, **Open at Login**, today's stats, **Settings…** (⌘,), and
   **Quit EkPause** (⌘Q).
 - **Settings → General:** menu-bar countdown, Open at Login, About/version.
-- **Settings → Breaks:** interval, rest duration, snooze, long breaks, away reset, strict mode,
-  call and fullscreen suppression.
+- **Settings → Breaks:** interval, rest duration, snooze, long breaks, break card size, away reset,
+  strict mode, call and fullscreen suppression.
 - **Settings → Sounds:** enable sounds, volume, and a keyboard-first 30-sound picker: click a
   row or use ↑/↓ to preview after a brief settle, Space to replay, and ↩/Enter (or click) to
   select. The previously selected sound keeps a small **Previous** tag, and each row has its own
@@ -166,6 +166,7 @@ handling, and local logging.
 | Play a sound | on |
 | Alert sound | Glass |
 | Sound volume | 100% |
+| Break card size | Standard (Compact / Large / full-screen options) |
 | Welcome card | shown once |
 
 Settings and daily stats live in the `com.eyepause.app` defaults domain (the app bundle's standard

@@ -1,4 +1,5 @@
 import Combine
+import EkPauseCore
 import SwiftUI
 
 final class OverlayModel: ObservableObject {
@@ -15,6 +16,7 @@ final class OverlayModel: ObservableObject {
     let snoozeLabel: String
     let tip: String
     let isLongBreak: Bool
+    let cardSize: BreakCardSize
     let onSkip: () -> Void
     let onSnooze: () -> Void
 
@@ -27,7 +29,8 @@ final class OverlayModel: ObservableObject {
         tip: String,
         isLongBreak: Bool = false,
         onSkip: @escaping () -> Void,
-        onSnooze: @escaping () -> Void
+        onSnooze: @escaping () -> Void,
+        cardSize: BreakCardSize = .standard
     ) {
         self.total = total
         self.startedAt = startedAt
@@ -36,6 +39,7 @@ final class OverlayModel: ObservableObject {
         self.snoozeLabel = snoozeLabel
         self.tip = tip
         self.isLongBreak = isLongBreak
+        self.cardSize = cardSize
         self.onSkip = onSkip
         self.onSnooze = onSnooze
     }
@@ -68,13 +72,14 @@ struct BreakOverlayView: View {
     }
 
     private func card(now: Date) -> some View {
-        ZStack {
-            background
+        let layout = OverlayLayout.forSize(model.cardSize)
+        return ZStack {
+            background(layout: layout)
 
             VStack(spacing: 0) {
                 ZStack {
                     Circle()
-                        .stroke(Color.white.opacity(0.09), lineWidth: 7)
+                        .stroke(Color.white.opacity(0.09), lineWidth: layout.ringLineWidth)
                     Circle()
                         .trim(from: 0, to: ringProgress(now))
                         .stroke(
@@ -83,52 +88,57 @@ struct BreakOverlayView: View {
                                 startPoint: .topLeading,
                                 endPoint: .bottomTrailing
                             ),
-                            style: StrokeStyle(lineWidth: 7, lineCap: .round)
+                            style: StrokeStyle(lineWidth: layout.ringLineWidth, lineCap: .round)
                         )
                         .rotationEffect(.degrees(-90))
                         .animation(.easeInOut(duration: 0.25), value: ringProgress(now))
 
                     if model.mode == .completed {
                         Image(systemName: "checkmark")
-                            .font(.system(size: 40, weight: .semibold, design: .rounded))
+                            .font(.system(size: layout.checkmarkFontSize, weight: .semibold, design: .rounded))
                             .foregroundStyle(mint)
                             .transition(.scale(scale: 0.7).combined(with: .opacity))
                     } else {
                         HStack(alignment: .firstTextBaseline, spacing: 2) {
                             Text("\(secondsLeft(now))")
-                                .font(.system(size: 46, weight: .medium, design: .rounded))
+                                .font(.system(size: layout.ringFontSize, weight: .medium, design: .rounded))
                                 .monospacedDigit()
                             Text("s")
-                                .font(.system(size: 17, weight: .medium, design: .rounded))
+                                .font(.system(size: layout.ringUnitFontSize, weight: .medium, design: .rounded))
                                 .opacity(0.55)
                         }
                         .foregroundStyle(cream)
                     }
                 }
-                .frame(width: 122, height: 122)
+                .frame(width: layout.ringSize, height: layout.ringSize)
                 .padding(.top, 2)
 
                 Text(titleText)
-                    .font(.system(size: model.isLongBreak ? 24 : 26, weight: .semibold, design: .rounded))
+                    .font(.system(
+                        size: model.isLongBreak ? layout.longTitleFontSize : layout.titleFontSize,
+                        weight: .semibold,
+                        design: .rounded
+                    ))
                     .foregroundStyle(cream)
-                    .padding(.top, 16)
+                    .padding(.top, layout.titleTopPadding)
 
                 Text(subtitleText)
-                    .font(.system(size: 13.5, weight: .regular, design: .rounded))
+                    .font(.system(size: layout.subtitleFontSize, weight: .regular, design: .rounded))
                     .foregroundStyle(cream.opacity(0.68))
                     .multilineTextAlignment(.center)
                     .lineSpacing(2)
-                    .frame(width: 340, height: 38, alignment: .top)
+                    .frame(width: layout.subtitleWidth, height: layout.subtitleHeight, alignment: .top)
                     .padding(.top, 6)
 
                 Spacer(minLength: 0)
 
-                controls
-                    .padding(.bottom, 22)
+                controls(layout: layout)
+                    .padding(.bottom, layout.bottomPadding)
             }
-            .padding(.top, 26)
+            .padding(.top, layout.topPadding)
+            .padding(.horizontal, layout.horizontalPadding)
         }
-        .frame(width: 440, height: 320)
+        .frame(width: layout.panelSize.width, height: layout.panelSize.height)
     }
 
     private var titleText: String {
@@ -143,9 +153,9 @@ struct BreakOverlayView: View {
         return model.tip
     }
 
-    private var background: some View {
+    private func background(layout: OverlayLayout) -> some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 28, style: .continuous)
+            RoundedRectangle(cornerRadius: layout.ringCornerRadius, style: .continuous)
                 .fill(
                     LinearGradient(
                         colors: [
@@ -162,34 +172,34 @@ struct BreakOverlayView: View {
                         colors: [mint.opacity(0.20), .clear],
                         center: .center,
                         startRadius: 0,
-                        endRadius: 170
+                        endRadius: 170 * (layout.ringSize / 122)
                     )
                 )
-                .frame(width: 340, height: 340)
-                .blur(radius: 26)
-                .offset(y: -75)
-            RoundedRectangle(cornerRadius: 28, style: .continuous)
+                .frame(width: layout.glowDiameter, height: layout.glowDiameter)
+                .blur(radius: layout.glowBlur)
+                .offset(y: layout.glowOffsetY)
+            RoundedRectangle(cornerRadius: layout.ringCornerRadius, style: .continuous)
                 .strokeBorder(Color.white.opacity(0.09), lineWidth: 1)
         }
-        .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: layout.ringCornerRadius, style: .continuous))
     }
 
     @ViewBuilder
-    private var controls: some View {
+    private func controls(layout: OverlayLayout) -> some View {
         if model.mode == .resting {
             if model.isStrict {
                 Label("Strict mode — no skipping", systemImage: "lock.fill")
-                    .font(.system(size: 12.5, weight: .medium, design: .rounded))
+                    .font(.system(size: layout.secondaryControlFontSize, weight: .medium, design: .rounded))
                     .foregroundStyle(cream.opacity(0.62))
             } else {
                 HStack(spacing: 10) {
                     if model.snoozeAvailable {
                         Button(action: model.onSnooze) {
                             Text("Snooze \(model.snoozeLabel)")
-                                .font(.system(size: 13, weight: .medium, design: .rounded))
+                                .font(.system(size: layout.controlFontSize, weight: .medium, design: .rounded))
                                 .foregroundStyle(cream.opacity(0.9))
-                                .padding(.horizontal, 16)
-                                .padding(.vertical, 8)
+                                .padding(.horizontal, layout.snoozeHorizontalPadding)
+                                .padding(.vertical, layout.buttonVerticalPadding)
                                 .background(Capsule().fill(Color.white.opacity(0.08)))
                                 .overlay(
                                     Capsule().strokeBorder(Color.white.opacity(0.09), lineWidth: 1)
@@ -198,17 +208,17 @@ struct BreakOverlayView: View {
                         .buttonStyle(.plain)
                     } else {
                         Text("Snooze used this cycle")
-                            .font(.system(size: 12.5, weight: .medium, design: .rounded))
+                            .font(.system(size: layout.secondaryControlFontSize, weight: .medium, design: .rounded))
                             .foregroundStyle(cream.opacity(0.58))
                             .padding(.horizontal, 6)
                     }
 
                     Button(action: model.onSkip) {
                         Text("Skip")
-                            .font(.system(size: 13, weight: .medium, design: .rounded))
+                            .font(.system(size: layout.controlFontSize, weight: .medium, design: .rounded))
                             .foregroundStyle(cream.opacity(0.8))
-                            .padding(.horizontal, 20)
-                            .padding(.vertical, 8)
+                            .padding(.horizontal, layout.skipHorizontalPadding)
+                            .padding(.vertical, layout.buttonVerticalPadding)
                             .overlay(Capsule().strokeBorder(Color.white.opacity(0.12), lineWidth: 1))
                     }
                     .buttonStyle(.plain)

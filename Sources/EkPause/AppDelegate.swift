@@ -242,59 +242,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let dir = URL(fileURLWithPath: directory, isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
 
-        let resting = OverlayModel(
-            total: 20,
-            startedAt: Date(),
-            isStrict: false,
-            snoozeAvailable: true,
-            snoozeLabel: "2 min",
-            tip: "Find something far away and let your focus soften.",
-            onSkip: {},
-            onSnooze: {}
-        )
-        let restingExhausted = OverlayModel(
-            total: 20,
-            startedAt: Date(),
-            isStrict: false,
-            snoozeAvailable: false,
-            snoozeLabel: "2 min",
-            tip: "Blink slowly and take an easy breath.",
-            onSkip: {},
-            onSnooze: {}
-        )
-        let strict = OverlayModel(
-            total: 20,
-            startedAt: Date(),
-            isStrict: true,
-            snoozeAvailable: true,
-            snoozeLabel: "2 min",
-            tip: "Look out a window if you have one nearby.",
-            onSkip: {},
-            onSnooze: {}
-        )
-        let completed = OverlayModel(
-            total: 20,
-            startedAt: Date(),
-            isStrict: false,
-            snoozeAvailable: true,
-            snoozeLabel: "2 min",
-            tip: "",
-            onSkip: {},
-            onSnooze: {}
-        )
-        completed.mode = .completed
-
-        let longBreak = OverlayModel(
-            total: 300,
-            startedAt: Date(),
-            isStrict: false,
-            snoozeAvailable: true,
-            snoozeLabel: "2 min",
-            tip: "Stand up, stretch, and let your eyes focus far away.",
-            isLongBreak: true,
-            onSkip: {},
-            onSnooze: {}
-        )
         let pill = HeadsUpModel(
             seconds: 10,
             snoozeAvailable: true,
@@ -304,21 +251,94 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             onSnooze: {}
         )
 
-        save(BreakOverlayView(model: resting).environment(\.colorScheme, .dark),
-             size: NSSize(width: 440, height: 320),
-             to: dir.appendingPathComponent("overlay-resting.png"))
-        save(BreakOverlayView(model: restingExhausted).environment(\.colorScheme, .dark),
-             size: NSSize(width: 440, height: 320),
-             to: dir.appendingPathComponent("overlay-snooze-used.png"))
-        save(BreakOverlayView(model: strict).environment(\.colorScheme, .dark),
-             size: NSSize(width: 440, height: 320),
-             to: dir.appendingPathComponent("overlay-strict.png"))
-        save(BreakOverlayView(model: completed).environment(\.colorScheme, .dark),
-             size: NSSize(width: 440, height: 320),
-             to: dir.appendingPathComponent("overlay-completed.png"))
-        save(BreakOverlayView(model: longBreak).environment(\.colorScheme, .dark),
-             size: NSSize(width: 440, height: 320),
-             to: dir.appendingPathComponent("overlay-long.png"))
+        for cardSize in [BreakCardSize.compact, .standard, .large] {
+            let layout = OverlayLayout.forSize(cardSize)
+            let panelSize = NSSize(width: layout.panelSize.width, height: layout.panelSize.height)
+            let sizeName = cardSize.rawValue
+
+            let resting = OverlayModel(
+                total: 20,
+                startedAt: Date(),
+                isStrict: false,
+                snoozeAvailable: true,
+                snoozeLabel: "2 min",
+                tip: "Find something far away and let your focus soften.",
+                onSkip: {},
+                onSnooze: {},
+                cardSize: cardSize
+            )
+            let restingExhausted = OverlayModel(
+                total: 20,
+                startedAt: Date(),
+                isStrict: false,
+                snoozeAvailable: false,
+                snoozeLabel: "2 min",
+                tip: "Blink slowly and take an easy breath.",
+                onSkip: {},
+                onSnooze: {},
+                cardSize: cardSize
+            )
+            let strict = OverlayModel(
+                total: 20,
+                startedAt: Date(),
+                isStrict: true,
+                snoozeAvailable: true,
+                snoozeLabel: "2 min",
+                tip: "Look out a window if you have one nearby.",
+                onSkip: {},
+                onSnooze: {},
+                cardSize: cardSize
+            )
+            let completed = OverlayModel(
+                total: 20,
+                startedAt: Date(),
+                isStrict: false,
+                snoozeAvailable: true,
+                snoozeLabel: "2 min",
+                tip: "",
+                onSkip: {},
+                onSnooze: {},
+                cardSize: cardSize
+            )
+            completed.mode = .completed
+
+            let longBreak = OverlayModel(
+                total: 300,
+                startedAt: Date(),
+                isStrict: false,
+                snoozeAvailable: true,
+                snoozeLabel: "2 min",
+                tip: "Stand up, stretch, and let your eyes focus far away.",
+                isLongBreak: true,
+                onSkip: {},
+                onSnooze: {},
+                cardSize: cardSize
+            )
+
+            let states: [(name: String, model: OverlayModel)] = [
+                ("resting", resting),
+                ("snooze-used", restingExhausted),
+                ("strict", strict),
+                ("completed", completed),
+                ("long", longBreak),
+            ]
+            for state in states {
+                let view = BreakOverlayView(model: state.model).environment(\.colorScheme, .dark)
+                save(
+                    view,
+                    size: panelSize,
+                    to: dir.appendingPathComponent("overlay-\(sizeName)-\(state.name).png")
+                )
+                // Keep the standard renders' historical filenames used by the docs.
+                if cardSize == .standard {
+                    save(
+                        view,
+                        size: panelSize,
+                        to: dir.appendingPathComponent("overlay-\(state.name).png")
+                    )
+                }
+            }
+        }
         save(HeadsUpPillView(model: pill).environment(\.colorScheme, .dark),
              size: NSSize(width: 430, height: 62),
              to: dir.appendingPathComponent("pill.png"))
@@ -468,6 +488,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 isStrict: false,
                 snoozeAvailable: true,
                 snoozeLabel: snoozeLabel,
+                cardSize: self.settings.breakCardSize,
                 onSkip: {},
                 onSnooze: {}
             )
@@ -641,6 +662,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             snoozeAvailable: engine.isSnoozeAvailable,
             snoozeLabel: snoozeLabel,
             isLongBreak: engine.currentBreakIsLong,
+            cardSize: settings.breakCardSize,
             onSkip: { [weak self] in self?.skipBreak() },
             onSnooze: { [weak self] in self?.snoozeBreak() }
         )

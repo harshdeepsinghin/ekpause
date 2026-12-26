@@ -1,4 +1,5 @@
 import AppKit
+import EkPauseCore
 import SwiftUI
 
 final class BreakOverlayController {
@@ -34,6 +35,7 @@ final class BreakOverlayController {
         snoozeAvailable: Bool,
         snoozeLabel: String,
         isLongBreak: Bool = false,
+        cardSize: BreakCardSize = .standard,
         onSkip: @escaping () -> Void,
         onSnooze: @escaping () -> Void
     ) {
@@ -59,11 +61,13 @@ final class BreakOverlayController {
             tip: tip,
             isLongBreak: isLongBreak,
             onSkip: { [weak self] in self?.onSkip?() },
-            onSnooze: { [weak self] in self?.onSnooze?() }
+            onSnooze: { [weak self] in self?.onSnooze?() },
+            cardSize: cardSize
         )
         self.model = model
 
-        let size = NSSize(width: 440, height: 320)
+        let layout = OverlayLayout.forSize(cardSize)
+        let size = NSSize(width: layout.panelSize.width, height: layout.panelSize.height)
         guard let screen = PanelSupport.activeScreen() else { return }
         let origin = NSPoint(
             x: screen.frame.midX - size.width / 2,
