@@ -8,6 +8,9 @@ enum AppInfo {
     /// and daily stats survive the rebrand.
     static let bundleID = "com.eyepause.app"
 
+    static let releasesURLString = "https://github.com/harshdeepsinghin/ekpause/releases/latest"
+    static var releasesURL: URL { URL(string: releasesURLString)! }
+
     // Fallbacks keep `swift run EkPause --version` informative when there is no app bundle.
     // Keep these in sync with Support/Info.plist.
     static var version: String {

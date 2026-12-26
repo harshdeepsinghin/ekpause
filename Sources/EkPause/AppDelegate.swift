@@ -619,6 +619,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         refreshMenuIfNeeded()
     }
 
+    @objc private func openReleasesAction() {
+        NSWorkspace.shared.open(AppInfo.releasesURL)
+    }
+
     @objc private func openSettings() {
         showSettings(tab: nil)
     }
@@ -1191,6 +1195,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         menu.addItem(.separator())
         menu.addItem(disabledItem(stats.summary))
+
+        let releasesItem = NSMenuItem(
+            title: "View Releases on GitHub…",
+            action: #selector(openReleasesAction),
+            keyEquivalent: ""
+        )
+        releasesItem.target = self
+        menu.addItem(releasesItem)
 
         let settingsItem = NSMenuItem(
             title: "Settings…",

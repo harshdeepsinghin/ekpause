@@ -64,6 +64,13 @@ capture screen contents. macOS privacy indicators belong to the apps actually us
   manifest, rejects permission usage descriptions, entitlements, and network/telemetry APIs, and
   checks the privacy-protective defaults on every push and release.
 
+## Updates
+
+EkPause does not check for updates automatically and ships no updater code. Choosing
+**View Releases on GitHub…** from the menu or Settings opens the GitHub Releases page in your
+default browser. That is a normal browser navigation you initiate; EkPause itself makes no
+network request.
+
 ## Alert sounds
 
 - The 14 macOS alert tones are loaded at runtime from `/System/Library/Sounds` on your Mac and are

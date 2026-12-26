@@ -160,7 +160,8 @@ defaults; the raw SwiftPM binary uses the same ID as a named suite).
 EkPause collects **no data** and makes **no network requests**. Preferences and daily counts stay
 in local `UserDefaults`; diagnostic messages go only to the local unified log. EkPause does not
 request Screen Recording, Accessibility, microphone, or camera permissions and never records
-audio, video, or screen contents.
+audio, video, or screen contents. There is no updater code either: **View Releases on GitHub…**
+simply opens the Releases page in your default browser when you choose it.
 
 **Purpose limitation:** every system probe is gated by the feature that needs it. Camera,
 microphone, and fullscreen checks only run when a break is imminent (about 10.5 seconds before),

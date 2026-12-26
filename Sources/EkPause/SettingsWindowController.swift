@@ -205,6 +205,11 @@ struct SettingsView: View {
                                 .foregroundStyle(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
                                 .padding(.top, 2)
+                            Button("View Releases on GitHub…") {
+                                NSWorkspace.shared.open(AppInfo.releasesURL)
+                            }
+                            .buttonStyle(.link)
+                            .padding(.top, 2)
                         }
                     }
                 }
