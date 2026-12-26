@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EkPause — calm 20-20-20 eye breaks for macOS</title>
+<meta name="description" content="Every 20 minutes of screen time, look 20 feet away for 20 seconds — and EkPause stays quiet during calls, full-screen video, and presentations. Free, open source, no permissions, no network.">
+<meta name="color-scheme" content="dark">
+<style>
+  :root {
+    --mint: #8ce8cc;
+    --mint-strong: #5fd6b4;
+    --cream: #f5f2e8;
+    --muted: #a8b4b5;
+    --bg: #0c1214;
+    --panel: #131d20;
+    --panel-2: #17262a;
+    --line: rgba(255, 255, 255, 0.10);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background:
+      radial-gradient(1100px 520px at 50% -180px, rgba(95, 214, 180, 0.16), transparent 68%),
+      var(--bg);
+    color: var(--cream);
+    font-family: var(--sans);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--mint); text-underline-offset: 3px; }
+  a:hover { color: #b6f6e4; }
+  :focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; border-radius: 6px; }
+  .wrap { width: min(1080px, calc(100% - 40px)); margin: 0 auto; }
+
+  header.site {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px 16px;
+    padding: 20px 0; flex-wrap: wrap;
+  }
+  .hero > *, .install-options > * { min-width: 0; }
+  .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--cream); text-decoration: none; font-weight: 650; font-size: 16px; }
+  .brand .eye {
+    width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+    background: rgba(140, 232, 204, 0.16); color: var(--mint); font-size: 14px;
+  }
+  nav.top { display: flex; gap: 18px; font-size: 14px; align-items: center; flex-wrap: wrap; }
+  nav.top a { color: var(--muted); text-decoration: none; }
+  nav.top a:hover { color: var(--cream); }
+
+  .hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 44px; align-items: center; padding: 46px 0 56px; }
+  .eyebrow { display: inline-block; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mint); margin-bottom: 14px; }
+  h1 { font-size: clamp(34px, 5.2vw, 54px); line-height: 1.06; letter-spacing: -0.03em; font-weight: 680; }
+  h1 em { font-style: normal; color: var(--mint); }
+  .lead { color: #c7d3d4; font-size: clamp(15.5px, 1.6vw, 17.5px); margin-top: 18px; max-width: 54ch; }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; list-style: none; }
+  .badges li {
+    font-size: 12px; color: var(--muted); border: 1px solid var(--line);
+    padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.02);
+  }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    font-size: 14px; font-weight: 600; text-decoration: none; padding: 11px 18px; border-radius: 999px;
+    border: 1px solid transparent;
+  }
+  .btn-primary { background: var(--mint); color: #0b1b18; }
+  .btn-primary:hover { background: #a9f1dd; color: #0b1b18; }
+  .btn-ghost { border-color: var(--line); color: var(--cream); background: rgba(255, 255, 255, 0.03); }
+  .btn-ghost:hover { border-color: rgba(255, 255, 255, 0.25); color: var(--cream); }
+
+  .hero-visual {
+    background: linear-gradient(160deg, var(--panel-2), #0a1315);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 18px;
+    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45);
+  }
+  .hero-visual img { display: block; width: 100%; height: auto; border-radius: 14px; }
+
+  section { padding: 44px 0; }
+  .section-head { margin-bottom: 22px; }
+  .kicker { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--mint); margin-bottom: 8px; }
+  h2 { font-size: clamp(24px, 3vw, 32px); letter-spacing: -0.02em; font-weight: 650; line-height: 1.15; }
+  .section-sub { color: var(--muted); margin-top: 10px; max-width: 62ch; font-size: 15px; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .feature {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 20px;
+  }
+  .feature .n { color: var(--mint); font-size: 13px; font-weight: 700; letter-spacing: 0.04em; }
+  .feature h3 { margin: 10px 0 6px; font-size: 16.5px; font-weight: 620; }
+  .feature p { color: var(--muted); font-size: 14px; }
+
+  .install-box {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 22px;
+  }
+  .install-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .install-options h3 { font-size: 15.5px; margin-bottom: 6px; }
+  .install-options p { color: var(--muted); font-size: 13.5px; }
+  .tag { display: inline-block; font-size: 11px; color: var(--mint); border: 1px solid rgba(140, 232, 204, 0.35); border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: 1px; }
+  .code-block { margin-top: 16px; }
+  .code-line {
+    display: flex; align-items: stretch; gap: 8px;
+    background: #081012; border: 1px solid var(--line); border-radius: 12px; padding: 10px 10px 10px 14px;
+  }
+  .code-line code {
+    font-family: var(--mono); font-size: 12.5px; color: #d7e6e2; flex: 1; min-width: 0;
+    white-space: pre-wrap; word-break: break-word; align-self: center; background: none;
+  }
+  .copy-btn {
+    font: inherit; font-size: 12.5px; font-weight: 600; white-space: nowrap;
+    color: #0b1b18; background: var(--mint); border: 0; border-radius: 9px; padding: 8px 12px; cursor: pointer;
+  }
+  .copy-btn:hover { background: #a9f1dd; }
+  .copy-status { font-size: 12px; color: var(--mint); min-height: 18px; margin-top: 7px; }
+  .install-note { margin-top: 14px; font-size: 13px; color: var(--muted); }
+
+  .shots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: start; }
+  .shots figure { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px; }
+  .shots img { display: block; width: 100%; height: auto; border-radius: 10px; }
+  .shots figcaption { font-size: 12px; color: var(--muted); margin-top: 8px; padding: 0 2px; }
+
+  .privacy-band {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+    background: rgba(140, 232, 204, 0.07); border: 1px solid rgba(140, 232, 204, 0.22);
+    border-radius: 16px; padding: 20px 22px;
+  }
+  .privacy-band p { font-size: 15px; max-width: 68ch; }
+  .privacy-band strong { color: var(--mint); font-weight: 600; }
+
+  details {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    padding: 14px 16px; margin-bottom: 8px;
+  }
+  summary { cursor: pointer; font-weight: 600; font-size: 14.5px; }
+  details p { color: var(--muted); font-size: 14px; margin-top: 8px; max-width: 72ch; }
+  details code { font-family: var(--mono); font-size: 12.5px; color: #d7e6e2; }
+
+  footer.site { border-top: 1px solid var(--line); margin-top: 30px; padding: 26px 0 46px; color: var(--muted); font-size: 12.5px; }
+  footer.site .links { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 10px; }
+  footer.site p { margin-top: 5px; max-width: 90ch; }
+
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: 1fr; gap: 26px; padding-top: 26px; }
+    .grid-3 { grid-template-columns: 1fr; }
+    .install-options { grid-template-columns: 1fr; }
+    .shots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 520px) {
+    .wrap { width: calc(100% - 28px); }
+    .shots { grid-template-columns: 1fr; }
+    nav.top { gap: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <a class="brand" href="#top"><span class="eye" aria-hidden="true">◉</span> EkPause</a>
+    <nav class="top" aria-label="Main">
+      <a href="#install">Install</a>
+      <a href="#screens">Screenshots</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#faq">FAQ</a>
+      <a href="https://github.com/harshdeepsinghin/ekpause">GitHub</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-title">
+      <div>
+        <span class="eyebrow">20-20-20 eye breaks · macOS 13+</span>
+        <h1 id="hero-title">Look away <em>before</em> your eyes ask you to.</h1>
+        <p class="lead">Every 20 minutes of screen time, look 20 feet away for 20 seconds — and it stays quiet during calls, full-screen video, and presentations.</p>
+        <ul class="badges" aria-label="Highlights">
+          <li>Free &amp; open source (MIT)</li>
+          <li>No permissions</li>
+          <li>No account</li>
+          <li>No network code</li>
+        </ul>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://github.com/harshdeepsinghin/ekpause/releases/latest">Download for Mac</a>
+          <a class="btn btn-ghost" href="https://github.com/harshdeepsinghin/ekpause/blob/main/docs/INSTALL.md">Install guide</a>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <img id="hero-demo" src="assets/overlay-resting.png" width="880" height="640" alt="EkPause rest card showing a 20 second countdown ring, the message Look 20 feet away, and Snooze and Skip buttons.">
+      </div>
+    </section>
+
+    <section aria-labelledby="why-title">
+      <div class="section-head">
+        <div class="kicker">Why EkPause</div>
+        <h2 id="why-title">A calm reminder that respects your work.</h2>
+        <p class="section-sub">Not a pop-up you learn to dismiss. A small native menu-bar app built to fit the way you actually use your Mac.</p>
+      </div>
+      <div class="grid-3">
+        <article class="feature">
+          <div class="n">01</div>
+          <h3>Counts real screen time</h3>
+          <p>Reading a long page or watching a windowed video still counts. Only genuine time away, a locked screen, or sleep resets your cycle.</p>
+        </article>
+        <article class="feature">
+          <div class="n">02</div>
+          <h3>Quiet when it should be</h3>
+          <p>Holds breaks during mic or camera calls, presentations, video players, and audio-playing full-screen browsers. A fresh heads-up appears as soon as you are free.</p>
+        </article>
+        <article class="feature">
+          <div class="n">03</div>
+          <h3>Private by design</h3>
+          <p>No account, no analytics, no telemetry, no network requests. Settings and today's counts stay on your Mac. Nothing is collected or uploaded.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="install" aria-labelledby="install-title">
+      <div class="section-head">
+        <div class="kicker">Install</div>
+        <h2 id="install-title">Two free ways to install.</h2>
+        <p class="section-sub">Build from source for a Gatekeeper-free install, or download the release and approve it once in System Settings.</p>
+      </div>
+      <div class="install-box">
+        <div class="install-options">
+          <div>
+            <h3>Download the app <span class="tag">most people</span></h3>
+            <p>Grab the universal release (Apple Silicon + Intel), verify the checksum, and follow the first-launch guide.</p>
+            <p style="margin-top:10px"><a href="https://github.com/harshdeepsinghin/ekpause/releases/latest">Get the latest release →</a> &nbsp;·&nbsp; <a href="https://github.com/harshdeepsinghin/ekpause/blob/main/docs/INSTALL.md#download-the-app-most-people">Install guide</a></p>
+          </div>
+          <div>
+            <h3>Build from source <span class="tag">developers</span></h3>
+            <p>Needs Xcode Command Line Tools. Builds locally, so macOS never quarantines the app.</p>
+          </div>
+        </div>
+        <div class="code-block">
+          <div class="code-line">
+            <code id="install-command">git clone --depth 1 --branch v1.2.2 https://github.com/harshdeepsinghin/ekpause.git &amp;&amp; cd ekpause &amp;&amp; ./scripts/install.sh</code>
+            <button class="copy-btn" id="copy-btn" type="button" aria-label="Copy install command">Copy command</button>
+          </div>
+          <div class="copy-status" id="copy-status" role="status" aria-live="polite"></div>
+        </div>
+        <p class="install-note">Release builds are ad-hoc signed and not notarized (the Apple Developer Program costs $99/year; this is a volunteer MIT project). <a href="#faq">Why?</a></p>
+      </div>
+    </section>
+
+    <section id="screens" aria-labelledby="screens-title">
+      <div class="section-head">
+        <div class="kicker">A look inside</div>
+        <h2 id="screens-title">Small, native, out of your way.</h2>
+      </div>
+      <div class="shots">
+        <figure>
+          <img src="assets/pill.png" width="860" height="124" alt="Heads-up pill reading Break in 10s with Now and Snooze buttons." loading="lazy">
+          <figcaption>10-second heads-up before each break</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/overlay-completed.png" width="880" height="640" alt="EkPause card after a finished break, showing Eyes rested." loading="lazy">
+          <figcaption>Eyes rested — break complete</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/settings-sounds.png" width="1200" height="1400" alt="EkPause Settings Sounds tab with a list of alert sounds and preview controls." loading="lazy">
+          <figcaption>30 selectable alert sounds</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/settings-breaks.png" width="1200" height="1400" alt="EkPause Settings Breaks tab with interval, rest, long break, and behavior controls." loading="lazy">
+          <figcaption>Break timing and behavior controls</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="privacy" aria-labelledby="privacy-title">
+      <div class="privacy-band">
+        <p id="privacy-title"><strong>No account. No analytics. No network code.</strong> EkPause collects nothing and keeps settings and daily counts on your Mac. There is no updater code — “View Releases on GitHub…” just opens the Releases page in your browser. <a href="https://github.com/harshdeepsinghin/ekpause/blob/main/PRIVACY.md">Read the privacy policy</a>.</p>
+      </div>
+    </section>
+
+    <section id="faq" aria-labelledby="faq-title">
+      <div class="section-head">
+        <div class="kicker">FAQ</div>
+        <h2 id="faq-title">Good questions, straight answers.</h2>
+      </div>
+      <details>
+        <summary>Does it need permissions?</summary>
+        <p>No. EkPause requests no Screen Recording, Accessibility, microphone, camera, or other TCC permissions, and has no entitlements. It reads only lightweight status signals (idle time, whether a camera/mic is active, full-screen media context) in memory and only when a break is imminent or held. <a href="https://github.com/harshdeepsinghin/ekpause/blob/main/PRIVACY.md">Details in PRIVACY.md</a>.</p>
+      </details>
+      <details>
+        <summary>Does it use the network?</summary>
+        <p>No. There is no network code, no analytics, no crash uploader, and no automatic update check. “View Releases on GitHub…” in the menu simply opens the Releases page in your default browser when you choose it. All sounds except the built-in macOS tones ship inside the app.</p>
+      </details>
+      <details>
+        <summary>Why isn't it notarized?</summary>
+        <p>Apple notarization requires a paid Apple Developer Program membership ($99/year). EkPause is a free, volunteer MIT project, so releases are ad-hoc signed. A source build runs locally without Gatekeeper warnings; for the release zip, macOS 15+ asks you to approve the app once in System Settings → Privacy &amp; Security → Open Anyway. See <a href="https://github.com/harshdeepsinghin/ekpause/blob/main/docs/INSTALL.md">docs/INSTALL.md</a>.</p>
+      </details>
+      <details>
+        <summary>Can I build from source?</summary>
+        <p>Yes — install Xcode Command Line Tools (<code>xcode-select --install</code>), then run the command above. It clones the current release tag, builds EkPause.app, installs it (by default into /Applications), and launches it. You can delete the cloned folder afterwards.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer class="site">
+    <div class="links">
+      <a href="https://github.com/harshdeepsinghin/ekpause">Source on GitHub</a>
+      <a href="https://github.com/harshdeepsinghin/ekpause/blob/main/LICENSE">MIT License</a>
+      <a href="https://github.com/harshdeepsinghin/ekpause/blob/main/PRIVACY.md">Privacy</a>
+      <a href="https://github.com/harshdeepsinghin/ekpause/blob/main/docs/INSTALL.md">Install guide</a>
+    </div>
+    <p>EkPause is a general wellness reminder, not a medical device, and is not a substitute for professional eye care. If you experience eye pain, persistent strain, or vision changes, consult a qualified eye-care professional.</p>
+    <p>EkPause is an independent project and is not affiliated with, sponsored by, or endorsed by Apple Inc. macOS, Mac, and Apple are trademarks of Apple Inc.</p>
+  </footer>
+</div>
+
+<script>
+  (function () {
+    var btn = document.getElementById('copy-btn');
+    var status = document.getElementById('copy-status');
+    var cmd = document.getElementById('install-command');
+    if (!btn || !cmd) return;
+
+    function done(ok) {
+      var text = cmd.textContent.trim();
+      if (ok) {
+        btn.textContent = 'Copied';
+        status.textContent = 'Install command copied to the clipboard.';
+      } else {
+        btn.textContent = 'Select & copy';
+        status.textContent = 'Copy failed — select the command and copy it manually.';
+        var range = document.createRange();
+        range.selectNodeContents(cmd);
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+      }
+      window.setTimeout(function () {
+        btn.textContent = 'Copy command';
+        status.textContent = '';
+      }, 2200);
+    }
+
+    btn.addEventListener('click', function () {
+      var text = cmd.textContent.trim();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+      } else {
+        done(false);
+      }
+    });
+  })();
+</script>
+</body>
+</html>
