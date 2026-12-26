@@ -73,9 +73,8 @@ final class SettingsModel: ObservableObject {
     }
 
     func selectSound(_ sound: AlertSound) {
-        settings.alertSound = sound
-        // Choosing an alert sound is an explicit request to hear it, so turn sounds on too.
-        if !settings.soundEnabled { settings.soundEnabled = true }
+        // Temporary wrapper until the picker's commit/preview split lands.
+        settings.selectAlertSound(sound)
         preview(sound)
         notifyChanged()
     }

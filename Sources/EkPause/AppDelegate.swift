@@ -823,8 +823,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func selectAlertSound(_ sender: NSMenuItem) {
         guard let raw = sender.representedObject as? String,
               let sound = AlertSound(rawValue: raw) else { return }
-        settings.alertSound = sound
-        settings.soundEnabled = true
+        settings.selectAlertSound(sound)
         lastChimeAt = Date()
         soundPlayer.play(sound, volume: settings.soundVolume)
         notifySettingsChanged()

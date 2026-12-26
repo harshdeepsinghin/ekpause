@@ -22,6 +22,7 @@ final class AppSettings {
             Keys.suppressFullscreenMedia: true,
             Keys.soundEnabled: true,
             Keys.alertSound: AlertSound.glass.rawValue,
+            Keys.breakCardSize: BreakCardSize.standard.rawValue,
             Keys.soundVolume: 1.0,
             Keys.hasSeenWelcome: false,
             Keys.pausedUntil: 0.0,
@@ -42,6 +43,8 @@ final class AppSettings {
         static let suppressFullscreenMedia = "suppressFullscreenMedia"
         static let soundEnabled = "soundEnabled"
         static let alertSound = "alertSound"
+        static let previousAlertSound = "previousAlertSound"
+        static let breakCardSize = "breakCardSize"
         static let soundVolume = "soundVolume"
         static let hasSeenWelcome = "hasSeenWelcome"
         static let pausedUntil = "pausedUntil"
@@ -119,6 +122,37 @@ final class AppSettings {
             return AlertSound.fallback
         }
         set { defaults.set(newValue.rawValue, forKey: Keys.alertSound) }
+    }
+
+    /// The sound that was saved before the current one, shown as "Previous" in Settings.
+    /// Unknown stored values are ignored.
+    var previousAlertSound: AlertSound? {
+        get {
+            guard let raw = defaults.string(forKey: Keys.previousAlertSound) else { return nil }
+            return AlertSound(rawValue: raw)
+        }
+        set {
+            if let newValue {
+                defaults.set(newValue.rawValue, forKey: Keys.previousAlertSound)
+            } else {
+                defaults.removeObject(forKey: Keys.previousAlertSound)
+            }
+        }
+    }
+
+    var breakCardSize: BreakCardSize {
+        get { BreakCardSize(storedValue: defaults.string(forKey: Keys.breakCardSize)) }
+        set { defaults.set(newValue.rawValue, forKey: Keys.breakCardSize) }
+    }
+
+    /// Single commit path for choosing an alert sound. Only an explicit choice
+    /// reaches this; browsing in the picker previews without saving.
+    func selectAlertSound(_ sound: AlertSound) {
+        if sound != alertSound {
+            previousAlertSound = alertSound
+        }
+        alertSound = sound
+        soundEnabled = true
     }
 
     var soundVolume: Double {
