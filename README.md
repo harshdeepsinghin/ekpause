@@ -69,9 +69,10 @@ your Mac.
   a fresh heads-up as soon as you are free, and **Take a break now** always works.
 - **Long breaks** — every 4th completed cycle becomes a 5-minute “step away” break by default
   (configurable or off).
-- **30 selectable alert sounds** — 14 built-in macOS tones plus 16 original bundled tones, with
-  per-row preview, volume 0–100%, and a chime at the heads-up, manual break starts, **and when the
-  rest timer finishes**.
+- **30 selectable alert sounds** — 14 built-in macOS tones plus 16 original bundled tones. The
+  keyboard-first picker previews as you browse with ↑/↓, replays with Space, and selects with
+  ↩/Enter or a click (the previous choice stays marked), plus volume 0–100% and a chime at the
+  heads-up, manual break starts, **and when the rest timer finishes**.
 - **Real Settings window** — General, Breaks, and Sounds tabs. Changes apply live and persist.
 - **Strict mode, pause, stats, Open at Login** — opt-in strict mode (no Skip/Esc/Snooze), pause
   for 15 minutes / 1 hour / until 9:00 AM, today's completed/skipped/snoozed counts, and macOS
@@ -126,8 +127,10 @@ A skipped or snoozed break is logged as such; only completed rests count as done
 - **Settings → General:** menu-bar countdown, Open at Login, About/version.
 - **Settings → Breaks:** interval, rest duration, snooze, long breaks, away reset, strict mode,
   call and fullscreen suppression.
-- **Settings → Sounds:** enable sounds, volume, grouped 30-sound picker with per-row preview, and
-  Test sound.
+- **Settings → Sounds:** enable sounds, volume, and a keyboard-first 30-sound picker: click a
+  row or use ↑/↓ to preview after a brief settle, Space to replay, and ↩/Enter (or click) to
+  select. The previously selected sound keeps a small **Previous** tag, and each row has its own
+  play button.
 
 ### Alert sounds
 
@@ -139,8 +142,12 @@ A skipped or snoozed break is logged as such; only completed rests count as done
   generated deterministically by [`scripts/make-sounds.swift`](scripts/make-sounds.swift) and
   bundled as WAV files.
 
-Selecting a sound auto-enables sounds and previews it. Playback uses a retained `AVAudioPlayer`
-with explicit system/bundled file resolution, fallback handling, and local logging.
+Use ↑/↓ to browse and hear a preview once the highlight settles, **Space** to replay the
+highlighted sound, and **Return/Enter** or a click to choose it. Choosing saves the sound, turns
+sounds on, and marks the prior choice with a small **Previous** tag in Settings. Scrubbing or
+pressing a row's play button only previews — your saved sound stays unchanged until you choose.
+Playback uses a retained `AVAudioPlayer` with explicit system/bundled file resolution, fallback
+handling, and local logging.
 
 ### Defaults
 

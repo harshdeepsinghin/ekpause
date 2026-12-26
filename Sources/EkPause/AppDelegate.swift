@@ -331,7 +331,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let settingsModel = SettingsModel()
         for tab in SettingsTab.allCases {
             settingsModel.tab = tab
-            let size = NSSize(width: 600, height: 700)
+            let size = NSSize(width: 600, height: tab == .sounds ? 780 : 700)
             let hosting = NSHostingView(rootView: SettingsView(model: settingsModel).environment(\.colorScheme, .dark))
             hosting.frame = NSRect(origin: .zero, size: size)
             let window = NSWindow(
