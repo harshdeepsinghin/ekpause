@@ -204,6 +204,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func showWelcomeIfNeeded() {
         guard !settings.hasSeenWelcome, engine.phase == .counting else { return }
         welcome.show(
+            restSeconds: Int(settings.restSeconds),
             onTakeBreak: { [weak self] in
                 self?.settings.hasSeenWelcome = true
                 self?.welcome.hide()
@@ -312,8 +313,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         save(HeadsUpPillView(model: pill).environment(\.colorScheme, .dark),
              size: NSSize(width: 430, height: 62),
              to: dir.appendingPathComponent("pill.png"))
-        save(WelcomeView(onTakeBreak: {}, onDismiss: {}).environment(\.colorScheme, .dark),
-             size: NSSize(width: 420, height: 244),
+        save(WelcomeView(restSeconds: 20, onTakeBreak: {}, onDismiss: {}).environment(\.colorScheme, .dark),
+             size: WelcomeView.panelSize,
              to: dir.appendingPathComponent("welcome.png"))
 
         // Live NSHostingView snapshots (ImageRenderer cannot draw native controls like
