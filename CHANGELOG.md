@@ -6,6 +6,14 @@ All notable changes to EkPause are documented here. The format is based on
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-27
+
+### Changed
+
+- Tagline now includes its English translation in brackets:
+  **“are EkPause lele bhai”** *(come on, take an EkPause, bro)*, in the README and welcome card.
+- Removed the “formerly EyePause” note from the README.
+
 ## [1.2.0] - 2026-12-27
 
 ### Changed
@@ -91,7 +99,8 @@ All notable changes to EkPause are documented here. The format is based on
   countdown, 10-second heads-up pill, non-modal 440×320 rest card, snooze, pause, call/fullscreen
   suppression, lock/sleep/away handling, welcome card, daily stats, and unit-tested break engine.
 
-[Unreleased]: https://github.com/harshdeepsinghin/ekpause/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/harshdeepsinghin/ekpause/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/harshdeepsinghin/ekpause/releases/tag/v1.2.1
 [1.2.0]: https://github.com/harshdeepsinghin/ekpause/releases/tag/v1.2.0
 [1.1.1]: https://github.com/harshdeepsinghin/ekpause/releases/tag/v1.1.1
 [1.1.0]: https://github.com/harshdeepsinghin/ekpause/releases/tag/v1.1.0

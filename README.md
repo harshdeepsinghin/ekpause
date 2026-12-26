@@ -3,7 +3,7 @@
 **A calm, native macOS menu-bar reminder for the 20-20-20 rule: every 20 minutes, look 20 feet
 away for 20 seconds.**
 
-**are EkPause lele bhai** — formerly EyePause.
+**are EkPause lele bhai** *(come on, take an EkPause, bro)*
 
 [![CI](https://github.com/harshdeepsinghin/ekpause/actions/workflows/ci.yml/badge.svg)](https://github.com/harshdeepsinghin/ekpause/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -15,7 +15,7 @@ away for 20 seconds.**
   <img src="docs/screenshots/overlay-resting.png" alt="EkPause rest card with a 20 second countdown ring, the message Look 20 feet away, and Snooze and Skip buttons" width="440">
 </p>
 
-EkPause (formerly EyePause) is a free, open-source macOS menu-bar app built with Swift, AppKit, and SwiftUI. It has
+EkPause is a free, open-source macOS menu-bar app built with Swift, AppKit, and SwiftUI. It has
 **zero third-party dependencies**, makes **no network calls**, and keeps all settings and stats on
 your Mac.
 
