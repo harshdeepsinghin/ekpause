@@ -44,7 +44,7 @@ quarantined and opens without that prompt.
 You need Xcode Command Line Tools (`xcode-select --install`) with Swift 5.9 or later. Then run:
 
 ```sh
-git clone --depth 1 --branch v1.2.2 https://github.com/harshdeepsinghin/ekpause.git && cd ekpause && ./scripts/install.sh
+git clone --depth 1 --branch v1.3.0 https://github.com/harshdeepsinghin/ekpause.git && cd ekpause && ./scripts/install.sh
 ```
 
 `install.sh` checks your macOS version and tools, builds a release app for your Mac, installs

@@ -33,7 +33,7 @@ Requires Xcode Command Line Tools (`xcode-select --install`) with Swift 5.9+. A 
 opens with no Gatekeeper prompt.
 
 ```sh
-git clone --depth 1 --branch v1.2.2 https://github.com/harshdeepsinghin/ekpause.git && cd ekpause && ./scripts/install.sh
+git clone --depth 1 --branch v1.3.0 https://github.com/harshdeepsinghin/ekpause.git && cd ekpause && ./scripts/install.sh
 ```
 
 ## Why EkPause
