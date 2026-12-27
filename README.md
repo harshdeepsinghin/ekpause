@@ -64,6 +64,9 @@ your Mac.
 - **Heads-up pill, then a calm rest card** — a 10-second pill at the top-right of your active
   display with **Now** and **Snooze**. The break is a non-modal 440×320 card with a countdown ring,
   a far-focus tip, and a compliment when done. It never activates the app or steals typing focus.
+- **Break card sizes** — Compact, Standard (default, 440×320), Large, and opt-in
+  **Full screen — dim**, which dims the active display behind a larger centered card while clicks
+  outside the card still reach your app.
 - **Quiet when it should be** — holds breaks while the microphone or camera is in use, or while a
   presentation, video, call app, or audio-playing fullscreen browser is active. A held break shows
   a fresh heads-up as soon as you are free, and **Take a break now** always works.
@@ -111,7 +114,8 @@ your Mac.
    selected alert sound chimes.
 3. **Rest** — a non-modal card counts down the rest (20 seconds by default) with a far-focus tip.
    You can drag it, **Skip**, **Snooze** once per cycle, or click it and press Esc (ignored for the
-   first 1.5 seconds).
+   first 1.5 seconds). With **Full screen — dim**, the active display is dimmed behind a larger
+   centered card until the break ends, while clicks outside the card still reach your app.
 4. **Rested** — the card shows “Eyes rested” for a moment and the selected alert sound chimes
    again to let you know the timer finished.
 
@@ -125,8 +129,8 @@ A skipped or snoozed break is logged as such; only completed rests count as done
   **Test sound**, **Show countdown**, **Open at Login**, today's stats, **Settings…** (⌘,), and
   **Quit EkPause** (⌘Q).
 - **Settings → General:** menu-bar countdown, Open at Login, About/version.
-- **Settings → Breaks:** interval, rest duration, snooze, long breaks, break card size, away reset,
-  strict mode, call and fullscreen suppression.
+- **Settings → Breaks:** interval, rest duration, snooze, long breaks, break card size (Compact,
+  Standard, Large, Full screen — dim), away reset, strict mode, call and fullscreen suppression.
 - **Settings → Sounds:** enable sounds, volume, and a keyboard-first 30-sound picker: click a
   row or use ↑/↓ to preview after a brief settle, Space to replay, and ↩/Enter (or click) to
   select. The previously selected sound keeps a small **Previous** tag, and each row has its own
@@ -166,7 +170,7 @@ handling, and local logging.
 | Play a sound | on |
 | Alert sound | Glass |
 | Sound volume | 100% |
-| Break card size | Standard (Compact / Large / full-screen options) |
+| Break card size | Standard (Compact / Large / Full screen — dim) |
 | Welcome card | shown once |
 
 Settings and daily stats live in the `com.eyepause.app` defaults domain (the app bundle's standard
@@ -211,6 +215,10 @@ for camera-in-use detection; the full rationale and signal-by-signal purpose tab
 - **Menu-bar item in fullscreen spaces:** macOS hides menu-bar extras while you are in another
   app's fullscreen space. Heads-up pills and break cards still appear above fullscreen apps.
 - **Escape only applies after clicking the card:** EkPause never installs a global keyboard grab.
+- **Full screen — dim** dims the active display until the break ends (including long breaks) and
+  may visually cover notification banners; it is click-through, so clicks and typing outside the
+  card still go to the app behind. With Reduce Transparency enabled the backdrop is fully opaque,
+  and Increase Contrast deepens it.
 - **Overlay placement** follows the display containing the frontmost app's largest window, falling
   back to the pointer's display. If no display is attached, transient panels are skipped safely.
 - **Audio detection** is per-process on macOS 14.4+ and falls back to default-output-device state on

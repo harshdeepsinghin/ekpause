@@ -278,11 +278,14 @@ struct SettingsView: View {
                 card("Break card") {
                     pickerRow("Size", subtitle: "Size of the break card on screen.") {
                         Picker("Break card size", selection: model.binding(\.breakCardSize)) {
-                            ForEach([BreakCardSize.compact, .standard, .large], id: \.self) { size in
+                            ForEach([BreakCardSize.compact, .standard, .large, .fullScreenDim], id: \.self) { size in
                                 Text(cardSizeTitle(size)).tag(size)
                             }
                         }
                         .labelsHidden()
+                    }
+                    if let note = breakCardSizeNote {
+                        caption(note)
                     }
                 }
 
@@ -450,6 +453,15 @@ struct SettingsView: View {
                 .labelsHidden()
                 .pickerStyle(.menu)
                 .frame(width: 180)
+        }
+    }
+
+    private var breakCardSizeNote: String? {
+        switch model.settings.breakCardSize {
+        case .fullScreenDim:
+            return "Covers the active display with a dim backdrop until the break ends (including long breaks). Clicks outside the card still reach your app."
+        default:
+            return nil
         }
     }
 

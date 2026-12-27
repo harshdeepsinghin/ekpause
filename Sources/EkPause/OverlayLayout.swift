@@ -37,6 +37,22 @@ struct OverlayLayout {
                 topPadding: 18,
                 bottomPadding: 16
             )
+        case .fullScreenDim:
+            return OverlayLayout(
+                panelSize: CGSize(width: 640, height: 460),
+                ringSize: 160,
+                ringLineWidth: 8,
+                ringFontSize: 60,
+                ringUnitFontSize: 22,
+                titleFontSize: 34,
+                subtitleFontSize: 15.5,
+                subtitleWidth: 500,
+                subtitleHeight: 44,
+                controlFontSize: 14,
+                horizontalPadding: 0,
+                topPadding: 34,
+                bottomPadding: 30
+            )
         case .large:
             return OverlayLayout(
                 panelSize: CGSize(width: 560, height: 408),
@@ -53,7 +69,7 @@ struct OverlayLayout {
                 topPadding: 34,
                 bottomPadding: 30
             )
-        case .standard, .fullScreenDim, .fullScreenTakeover:
+        case .standard, .fullScreenTakeover:
             return OverlayLayout(
                 panelSize: CGSize(width: 440, height: 320),
                 ringSize: 122,

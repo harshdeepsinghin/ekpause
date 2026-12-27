@@ -7,6 +7,14 @@ final class FloatingPanel: NSPanel {
     override var canBecomeMain: Bool { false }
 }
 
+/// Click-through backdrop used behind the centered card in “Full screen — dim” mode.
+/// It never becomes key or main and ignores mouse events, so clicks outside the card land
+/// on whatever app is behind it.
+final class DimPanel: NSPanel {
+    override var canBecomeKey: Bool { false }
+    override var canBecomeMain: Bool { false }
+}
+
 /// Hosting view that accepts the first click even when the app is inactive, so buttons on
 /// non-activating panels work without stealing focus.
 final class FirstMouseHostingView<Content: View>: NSHostingView<Content> {

@@ -51,6 +51,10 @@ struct BreakOverlayView: View {
     private let mint = Color(red: 0.55, green: 0.91, blue: 0.80)
     private let cream = Color(red: 0.96, green: 0.95, blue: 0.91)
 
+    private var increaseContrast: Bool {
+        NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast
+    }
+
     var body: some View {
         TimelineView(.periodic(from: model.startedAt, by: 1.0 / 15.0)) { context in
             card(now: context.date)
@@ -124,7 +128,7 @@ struct BreakOverlayView: View {
 
                 Text(subtitleText)
                     .font(.system(size: layout.subtitleFontSize, weight: .regular, design: .rounded))
-                    .foregroundStyle(cream.opacity(0.68))
+                    .foregroundStyle(cream.opacity(increaseContrast ? 0.85 : 0.68))
                     .multilineTextAlignment(.center)
                     .lineSpacing(2)
                     .frame(width: layout.subtitleWidth, height: layout.subtitleHeight, alignment: .top)
@@ -179,7 +183,7 @@ struct BreakOverlayView: View {
                 .blur(radius: layout.glowBlur)
                 .offset(y: layout.glowOffsetY)
             RoundedRectangle(cornerRadius: layout.ringCornerRadius, style: .continuous)
-                .strokeBorder(Color.white.opacity(0.09), lineWidth: 1)
+                .strokeBorder(Color.white.opacity(increaseContrast ? 0.28 : 0.09), lineWidth: 1)
         }
         .clipShape(RoundedRectangle(cornerRadius: layout.ringCornerRadius, style: .continuous))
     }
@@ -228,5 +232,27 @@ struct BreakOverlayView: View {
         } else {
             Color.clear.frame(height: 34)
         }
+    }
+}
+
+/// Full-display dim layer drawn behind the centered card in “Full screen — dim” mode.
+/// It has no animation transitions, so it is safe with Reduce Motion enabled. With
+/// Reduce Transparency it becomes fully opaque; Increase Contrast deepens it.
+struct DimBackdropView: View {
+    private var reduceTransparency: Bool {
+        NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency
+    }
+
+    private var increaseContrast: Bool {
+        NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast
+    }
+
+    var body: some View {
+        let base = increaseContrast
+            ? Color(red: 0.008, green: 0.025, blue: 0.03)
+            : Color(red: 0.02, green: 0.06, blue: 0.07)
+        base
+            .opacity(reduceTransparency ? 1.0 : 0.58)
+            .ignoresSafeArea()
     }
 }

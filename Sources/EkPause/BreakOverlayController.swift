@@ -4,8 +4,10 @@ import SwiftUI
 
 final class BreakOverlayController {
     private var panel: FloatingPanel?
+    private var dimPanel: DimPanel?
     private var model: OverlayModel?
     private var keyMonitor: Any?
+    private var screenObserver: NSObjectProtocol?
     private var hideWorkItem: DispatchWorkItem?
     private var isResting = false
     private var isStrict = false
@@ -35,7 +37,7 @@ final class BreakOverlayController {
         snoozeAvailable: Bool,
         snoozeLabel: String,
         isLongBreak: Bool = false,
-        cardSize: BreakCardSize = .standard,
+        cardSize requestedSize: BreakCardSize = .standard,
         onSkip: @escaping () -> Void,
         onSnooze: @escaping () -> Void
     ) {
@@ -44,6 +46,11 @@ final class BreakOverlayController {
         self.isResting = true
         self.onSkip = onSkip
         self.onSnooze = onSnooze
+
+        // Full-screen modes need a screen to cover; fall back to the standard card if the
+        // display list is momentarily empty.
+        let screen = PanelSupport.activeScreen()
+        let cardSize = requestedSize.isFullScreen && screen == nil ? BreakCardSize.standard : requestedSize
 
         let total = max(1, restDuration)
         let tip: String
@@ -66,13 +73,17 @@ final class BreakOverlayController {
         )
         self.model = model
 
+        guard let screen else { return }
+
+        if cardSize == .fullScreenDim {
+            let dim = makeDimPanel(on: screen)
+            self.dimPanel = dim
+            dim.orderFrontRegardless()
+        }
+
         let layout = OverlayLayout.forSize(cardSize)
         let size = NSSize(width: layout.panelSize.width, height: layout.panelSize.height)
-        guard let screen = PanelSupport.activeScreen() else { return }
-        let origin = NSPoint(
-            x: screen.frame.midX - size.width / 2,
-            y: screen.frame.midY - size.height / 2 + 24
-        )
+        let origin = Self.cardOrigin(for: cardSize, size: size, on: screen)
         let panel = FloatingPanel(
             contentRect: NSRect(origin: origin, size: size),
             styleMask: [.borderless, .nonactivatingPanel],
@@ -86,7 +97,7 @@ final class BreakOverlayController {
         panel.hasShadow = true
         panel.hidesOnDeactivate = false
         panel.isReleasedWhenClosed = false
-        panel.isMovableByWindowBackground = true
+        panel.isMovableByWindowBackground = !cardSize.isFullScreen
         panel.animationBehavior = .none
         // Best-effort exclusion from captures. Recent ScreenCaptureKit-based capture can ignore
         // this, so call/screen-share suppression remains the primary safeguard.
@@ -105,6 +116,7 @@ final class BreakOverlayController {
         // whatever the user was doing. Buttons use acceptsFirstMouse, so clicks work directly.
         panel.orderFrontRegardless()
         installKeyMonitor()
+        installScreenObserver()
     }
 
     /// Briefly show a compliment after a completed rest, then close automatically.
@@ -133,10 +145,88 @@ final class BreakOverlayController {
 
     // MARK: - Private
 
+    private func makeDimPanel(on screen: NSScreen) -> DimPanel {
+        let dim = DimPanel(
+            contentRect: screen.frame,
+            styleMask: [.borderless],
+            backing: .buffered,
+            defer: false
+        )
+        dim.level = .screenSaver
+        dim.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
+        dim.isOpaque = false
+        dim.backgroundColor = .clear
+        dim.hasShadow = false
+        dim.ignoresMouseEvents = true
+        dim.hidesOnDeactivate = false
+        dim.isReleasedWhenClosed = false
+        dim.isMovableByWindowBackground = false
+        dim.animationBehavior = .none
+        dim.sharingType = .none
+
+        let hosting = NSHostingView(
+            rootView: DimBackdropView().environment(\.colorScheme, .dark)
+        )
+        hosting.frame = NSRect(origin: .zero, size: screen.frame.size)
+        hosting.autoresizingMask = [.width, .height]
+        dim.contentView = hosting
+        return dim
+    }
+
+    private static func cardOrigin(for cardSize: BreakCardSize, size: NSSize, on screen: NSScreen) -> NSPoint {
+        switch cardSize {
+        case .fullScreenDim:
+            return NSPoint(
+                x: screen.frame.midX - size.width / 2,
+                y: screen.frame.midY - size.height / 2
+            )
+        default:
+            return NSPoint(
+                x: screen.frame.midX - size.width / 2,
+                y: screen.frame.midY - size.height / 2 + 24
+            )
+        }
+    }
+
+    private func installScreenObserver() {
+        removeScreenObserver()
+        screenObserver = NotificationCenter.default.addObserver(
+            forName: NSApplication.didChangeScreenParametersNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            self?.screensDidChange()
+        }
+    }
+
+    private func removeScreenObserver() {
+        if let screenObserver {
+            NotificationCenter.default.removeObserver(screenObserver)
+            self.screenObserver = nil
+        }
+    }
+
+    private func screensDidChange() {
+        guard isVisible else { return }
+        guard let screen = PanelSupport.activeScreen() else {
+            closePanel()
+            return
+        }
+        dimPanel?.setFrame(screen.frame, display: true)
+        guard let panel, let model else { return }
+        let layout = OverlayLayout.forSize(model.cardSize)
+        let size = NSSize(width: layout.panelSize.width, height: layout.panelSize.height)
+        let origin = Self.cardOrigin(for: model.cardSize, size: size, on: screen)
+        panel.setFrame(NSRect(origin: origin, size: size), display: true)
+    }
+
     private func closePanel() {
         hideWorkItem?.cancel()
         hideWorkItem = nil
         removeKeyMonitor()
+        removeScreenObserver()
+        dimPanel?.orderOut(nil)
+        dimPanel = nil
         panel?.orderOut(nil)
         panel = nil
         model = nil

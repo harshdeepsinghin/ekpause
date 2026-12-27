@@ -339,6 +339,47 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 }
             }
         }
+        // Full screen — dim: a 1280×800 mock desktop with the dim layer and centered card.
+        let dimResting = OverlayModel(
+            total: 20,
+            startedAt: Date(),
+            isStrict: false,
+            snoozeAvailable: true,
+            snoozeLabel: "2 min",
+            tip: "Find something far away and let your focus soften.",
+            onSkip: {},
+            onSnooze: {},
+            cardSize: .fullScreenDim
+        )
+        let dimStage = ZStack {
+            ZStack {
+                LinearGradient(
+                    colors: [
+                        Color(red: 0.16, green: 0.34, blue: 0.46),
+                        Color(red: 0.34, green: 0.22, blue: 0.42),
+                    ],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(Color.white.opacity(0.78))
+                    .frame(width: 760, height: 480)
+                    .offset(x: -200, y: -60)
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(Color.white.opacity(0.55))
+                    .frame(width: 520, height: 360)
+                    .offset(x: 320, y: 140)
+            }
+            DimBackdropView()
+            BreakOverlayView(model: dimResting)
+        }
+        .frame(width: 1280, height: 800)
+        save(
+            dimStage.environment(\.colorScheme, .dark),
+            size: NSSize(width: 1280, height: 800),
+            to: dir.appendingPathComponent("overlay-fullScreenDim-resting.png")
+        )
+
         save(HeadsUpPillView(model: pill).environment(\.colorScheme, .dark),
              size: NSSize(width: 430, height: 62),
              to: dir.appendingPathComponent("pill.png"))
