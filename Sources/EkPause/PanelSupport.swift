@@ -12,7 +12,17 @@ class FloatingPanel: NSPanel {
 /// system shortcut) so typing cannot leak to the app behind the break.
 final class TakeoverPanel: FloatingPanel {
     override func keyDown(with event: NSEvent) {
-        // Silently ignore keys while the takeover break is showing.
+        // Swallow plain keys silently while the takeover break is showing. When Full
+        // Keyboard Access is enabled, let Tab/Space/Return reach focused controls.
+        if NSApp.isFullKeyboardAccessEnabled {
+            switch event.keyCode {
+            case 36, 48, 49, 76:
+                super.keyDown(with: event)
+                return
+            default:
+                break
+            }
+        }
     }
 }
 

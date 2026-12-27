@@ -191,10 +191,15 @@ struct BreakOverlayView: View {
     private func takeoverBackground(layout: OverlayLayout) -> some View {
         ZStack {
             LinearGradient(
-                colors: [
-                    Color(red: 0.06, green: 0.14, blue: 0.155),
-                    Color(red: 0.022, green: 0.055, blue: 0.07),
-                ],
+                colors: increaseContrast
+                    ? [
+                        Color(red: 0.03, green: 0.075, blue: 0.085),
+                        Color(red: 0.008, green: 0.022, blue: 0.03),
+                    ]
+                    : [
+                        Color(red: 0.06, green: 0.14, blue: 0.155),
+                        Color(red: 0.022, green: 0.055, blue: 0.07),
+                    ],
                 startPoint: .topLeading,
                 endPoint: .bottomTrailing
             )

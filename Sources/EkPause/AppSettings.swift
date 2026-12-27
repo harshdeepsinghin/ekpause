@@ -148,11 +148,15 @@ final class AppSettings {
     /// Single commit path for choosing an alert sound. Only an explicit choice
     /// reaches this; browsing in the picker previews without saving.
     func selectAlertSound(_ sound: AlertSound) {
-        if sound != alertSound {
-            previousAlertSound = alertSound
-        }
-        alertSound = sound
-        soundEnabled = true
+        var preferences = SoundPreferences(
+            selected: alertSound,
+            previous: previousAlertSound,
+            isEnabled: soundEnabled
+        )
+        preferences.select(sound)
+        alertSound = preferences.selection.selected
+        previousAlertSound = preferences.selection.previousIfDistinct
+        soundEnabled = preferences.isEnabled
     }
 
     var soundVolume: Double {

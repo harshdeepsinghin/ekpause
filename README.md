@@ -63,7 +63,8 @@ your Mac.
   screen, or sleep resets the cycle, with a brief “Reset” notice so it never looks like a glitch.
 - **Heads-up pill, then a calm rest card** — a 10-second pill at the top-right of your active
   display with **Now** and **Snooze**. The break is a non-modal 440×320 card with a countdown ring,
-  a far-focus tip, and a compliment when done. It never activates the app or steals typing focus.
+  a far-focus tip, and a compliment when done. In the card modes it never activates the app or
+  steals typing focus; only the opt-in **Full screen — takeover** mode does.
 - **Break card sizes** — Compact, Standard (default, 440×320), Large, and two opt-in full-screen
   modes for the active display: **Full screen — dim** (click-through dim backdrop behind a larger
   centered card) and **Full screen — takeover** (full-bleed, holds clicks and keyboard until the
@@ -138,10 +139,10 @@ A skipped or snoozed break is logged as such; only completed rests count as done
 - **Settings → Breaks:** interval, rest duration, snooze, long breaks, break card size (Compact,
   Standard, Large, Full screen — dim, Full screen — takeover, with a warning under the picker for
   the full-screen modes), away reset, strict mode, call and fullscreen suppression.
-- **Settings → Sounds:** enable sounds, volume, and a keyboard-first 30-sound picker: click a
-  row or use ↑/↓ to preview after a brief settle, Space to replay, and ↩/Enter (or click) to
-  select. The previously selected sound keeps a small **Previous** tag, and each row has its own
-  play button.
+- **Settings → Sounds:** enable sounds, volume, and a keyboard-first 30-sound picker: ↑/↓ moves
+  the highlight and previews after a brief settle, Space replays the highlighted sound, and a
+  click or ↩/Enter selects and saves it. The previously selected sound keeps a small **Previous**
+  tag, and each row has its own play button.
 
 ### Alert sounds
 
@@ -221,14 +222,18 @@ for camera-in-use detection; the full rationale and signal-by-signal purpose tab
   ScreenCaptureKit pipelines may ignore it. Call/video suppression is the primary safeguard.
 - **Menu-bar item in fullscreen spaces:** macOS hides menu-bar extras while you are in another
   app's fullscreen space. Heads-up pills and break cards still appear above fullscreen apps.
-- **Escape only applies after clicking the card:** EkPause never installs a global keyboard grab.
+- **Escape focus:** in the card modes (Compact, Standard, Large, Full screen — dim), Esc only
+  applies after clicking the card. **Full screen — takeover** makes its panel key automatically,
+  so Esc works after the 1.5-second grace without clicking (still disabled in strict mode).
+  EkPause never installs a global keyboard grab.
 - **Full-screen modes cover only the active display and include long breaks.** **Full screen —
   dim** is click-through and may visually cover notification banners; clicks and typing outside
   the card still go to the app behind. With Reduce Transparency enabled its backdrop is fully
-  opaque, and Increase Contrast deepens both full-screen modes. **Full screen — takeover**
-  intentionally holds clicks and keyboard on the active display until the break ends (Skip/Snooze
-  and Esc work as usual unless strict mode is on; Cmd+Tab still switches apps, and other displays
-  remain usable). Standard remains the default and never covers the whole screen.
+  opaque, and Increase Contrast deepens the backdrop and raises text contrast in both full-screen
+  modes. **Full screen — takeover** intentionally holds clicks and keyboard on the active display
+  until the break ends (Skip/Snooze and Esc work as usual unless strict mode is on; Cmd+Tab still
+  switches apps, and other displays remain usable). Standard remains the default and never covers
+  the whole screen.
 - **Overlay placement** follows the display containing the frontmost app's largest window, falling
   back to the pointer's display. If no display is attached, transient panels are skipped safely.
 - **Audio detection** is per-process on macOS 14.4+ and falls back to default-output-device state on
@@ -239,7 +244,7 @@ for camera-in-use detection; the full rationale and signal-by-signal purpose tab
 ## Development
 
 ```sh
-./scripts/test.sh                  # 118 tests (swift-testing; works with CommandLineTools only)
+./scripts/test.sh                  # 122 tests (swift-testing; works with CommandLineTools only)
 ./scripts/check-privacy.sh         # privacy manifest, permissions, network/telemetry and defaults audit
 ./scripts/build-app.sh             # ad-hoc signed dist/EkPause.app
 UNIVERSAL=1 ./scripts/build-app.sh # universal arm64 + x86_64 build
@@ -265,10 +270,24 @@ Dev-only flags:
 - `--preview` — show the rest card immediately and stay running.
 - `--preview-completed` — show the “Eyes rested” state.
 - `--preview-pill` — show the heads-up pill.
-- `--render-preview <dir>` — render UI states (cards, long break, pill, welcome, three Settings
-  tabs) to PNGs offscreen; works without screen-recording permission.
+- `--render-preview <dir>` — render UI states (all card sizes/states, full-screen dim/takeover,
+  pill, welcome, three Settings tabs) to PNGs offscreen; works without screen-recording permission.
 - `--demo` — fast 8 s cycle, 3 s heads-up, 4 s rest for smoke-testing the live timer/window path.
   Prints one state line per second to stderr and logs alert-sound playback to the unified log.
+
+Documentation screenshots can be regenerated deterministically without changing your own
+preferences by passing launch overrides:
+
+```sh
+rm -rf /tmp/ekpause-preview
+./dist/EkPause.app/Contents/MacOS/EkPause --render-preview /tmp/ekpause-preview \
+  -alertSound Tink -previousAlertSound Glass -breakCardSize fullScreenTakeover
+```
+
+Settings tabs render at their real 600×700 size (`settings-*.png`), and the full-screen previews
+are emitted at their exact 1280×800 docs size (`overlay-full-dim.png`,
+`overlay-full-takeover.png`); copy the files you need into `docs/screenshots/` and keep
+`site/assets/` in sync.
 
 ### Project layout
 
@@ -279,7 +298,8 @@ Dev-only flags:
   SystemContext, AppSettings/AppInfo/LoginItem, stats.
 - `Support/` — `Info.plist`, `PrivacyInfo.xcprivacy`, `AppIcon.icns`, and the 16 generated WAV
   tones in `Support/Sounds/`.
-- `Tests/EkPauseCoreTests/` — engine, sound catalog, and probe-policy test suites (107 cases).
+- `Tests/EkPauseCoreTests/` — engine, sound catalog, probe-policy, sound-picker, card-size, and
+  overlay-layout test suites (122 cases).
 - `scripts/` — test wrapper, privacy audit, app bundling, icon/sound generators, install, release.
 - `docs/design.md` — design rationale and architecture notes.
 - `docs/RELEASING.md` — maintainer release and notarization guide.

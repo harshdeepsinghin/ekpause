@@ -33,8 +33,9 @@ every 20 minutes of active screen time, look 20 feet away for 20 seconds.
   takeover** (full-bleed on the active display, intentionally holding clicks and keyboard until
   the break ends; Cmd+Tab still switches apps) are opt-in choices in Settings → Breaks.
 - Every 4th cycle is a 5-minute long break (configurable/off), with its own card copy.
-- Esc skips once the card has focus (click first, 1.5 s grace). Snooze is once per cycle,
-  configurable 2/5/10 min. Strict mode is opt-in in the menu, off by default.
+- Esc skips once the card has focus (click first, 1.5 s grace); opt-in **Full screen — takeover**
+  makes its panel key automatically, so Esc works after the grace without clicking. Snooze is
+  once per cycle, configurable 2/5/10 min. Strict mode is opt-in in the menu, off by default.
 - Suppresses (and holds a due break) during microphone/camera activity and fullscreen
   presentations/video/call apps. Fullscreen browsers only hold while that browser is playing audio.
   Queued break shows a fresh 10 s heads-up once context clears; holds are visible in the menu bar.
@@ -46,8 +47,10 @@ every 20 minutes of active screen time, look 20 feet away for 20 seconds.
 Blink tracking, camera gaze estimation, cloud sync, iOS app, multi-user profiles.
 
 ## Refinements after critic review
-- Overlay is non-activating and never takes keyboard focus; buttons accept first click. Esc only
-  when the card is key and after a 1.5 s grace period.
+- Overlay is non-activating and never takes keyboard focus by default; buttons accept first click.
+  Esc only when the card is key and after a 1.5 s grace period. (Opt-in **Full screen — takeover**
+  is the deliberate exception: it activates the app and holds the active display until the break
+  ends; see the customization pass below.)
 - Idle detection uses kCGAnyInputEventType (`~0`), not `.null`.
 - Lock/display sleep cancels a showing break without logging completion; screen choice follows the
   frontmost app's window instead of the cursor.
@@ -102,19 +105,25 @@ Blink tracking, camera gaze estimation, cloud sync, iOS app, multi-user profiles
   tradeoff is documented in `PRIVACY.md`.
 
 ## Customization pass: keyboard sound picker and break card sizes
-- Sounds: Settings → Sounds uses a native keyboard-focusable list (auto-focused when the tab
-  opens) without a blue focus-ring outline. ↑/↓ moves the highlight and previews after a ~200 ms
-  settle, Space replays the highlighted sound immediately, and Return/Enter or a click commits the
-  choice (persisting it and turning sounds on). Previews never save; the previously committed sound
-  keeps a small **Previous** tag. The bottom “Test <Sound>” button was removed in favor of per-row
-  play buttons and the menu’s **Test sound**. Core selection/highlight logic lives in
-  `EkPauseCore/SoundPicker.swift` with unit tests.
+- Sounds: Settings → Sounds uses a native keyboard-focusable list (auto-focused once when the tab
+  opens, without stealing focus the user already moved to a control) and no blue focus-ring
+  outline. ↑/↓ moves the highlight and previews after a ~200 ms settle, Space replays the
+  highlighted sound immediately, and Return/Enter or a click commits the choice (persisting it
+  and turning sounds on). Previews never save and are cancelled if the window resigns key or
+  closes; the previously committed sound keeps a small **Previous** tag. The bottom “Test
+  <Sound>” button was removed in favor of per-row play buttons and the menu’s **Test sound**. The
+  coordinator’s highlight/commit state is driven by `SoundPickerState`/`SoundSelection`, and
+  `AppSettings.selectAlertSound` delegates to `SoundPreferences`, so the tested core logic in
+  `EkPauseCore/SoundPicker.swift` is the runtime path. The picker is 240 pt tall so the whole tab
+  (including the keyboard hint and sound status) fits the default 600×700 Settings window.
 - Break card sizes: Compact (380×276), Standard (default, pixel-identical 440×320), Large (560×408),
   **Full screen — dim** (click-through `DimPanel` backdrop + 640×460 centered card; Reduce
-  Transparency makes the backdrop opaque, Increase Contrast deepens it), and **Full screen —
-  takeover** (full-bleed gradient sized to the active display with responsive ring/type metrics;
-  activates the app, captures the prior frontmost app and restores focus on hide unless the user
-  Cmd+Tabbed away, and swallows plain keys silently). Both full-screen modes cover the active
-  display for short and long breaks, observe display-parameter changes, and still close on
+  Transparency makes the backdrop opaque, Increase Contrast deepens it and raises text contrast),
+  and **Full screen — takeover** (full-bleed gradient sized to the active display with responsive
+  ring/type metrics in `EkPauseCore/OverlayLayout.swift`; Increase Contrast darkens the gradient
+  and raises text/track contrast; activates the app, captures the prior frontmost app and restores
+  focus on hide unless the user Cmd+Tabbed away; swallows plain keys silently while allowing
+  Tab/Space/Return through when Full Keyboard Access is enabled). Both full-screen modes cover the
+  active display for short and long breaks, observe display-parameter changes, and still close on
   lock/sleep via the existing path. Card size persists under the `breakCardSize` settings key with
-  Standard as the fallback; `BreakCardSize` lives in `EkPauseCore` with tests.
+  Standard as the fallback; `BreakCardSize` and `OverlayLayout` live in `EkPauseCore` with tests.

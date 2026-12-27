@@ -378,7 +378,7 @@ struct SettingsView: View {
                         onPreview: { model.previewSound($0) },
                         onCommit: { model.commitSound($0) }
                     )
-                    .frame(height: 320)
+                    .frame(height: 240)
                     .padding(.top, 2)
 
                     HStack(spacing: 12) {

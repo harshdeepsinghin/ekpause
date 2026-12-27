@@ -104,4 +104,24 @@ import Testing
         #expect(state.selected == .harp)
         #expect(state.previous == .aurora)
     }
+
+    @Test func soundPreferencesSelectCommitsAndEnablesSounds() {
+        var preferences = SoundPreferences(selected: .glass, previous: nil, isEnabled: false)
+        preferences.select(.aurora)
+        #expect(preferences.selection.selected == .aurora)
+        #expect(preferences.selection.previous == .glass)
+        #expect(preferences.isEnabled)
+
+        // Choosing the same sound again keeps the Previous marker and leaves sounds on.
+        var disabledSame = SoundPreferences(selected: .glass, previous: .harp, isEnabled: false)
+        disabledSame.select(.glass)
+        #expect(disabledSame.selection.selected == .glass)
+        #expect(disabledSame.selection.previous == .harp)
+        #expect(disabledSame.isEnabled)
+
+        // A duplicate saved previous value is hidden by previousIfDistinct.
+        var duplicate = SoundPreferences(selected: .glass, previous: .glass, isEnabled: true)
+        duplicate.select(.glass)
+        #expect(duplicate.selection.previousIfDistinct == nil)
+    }
 }

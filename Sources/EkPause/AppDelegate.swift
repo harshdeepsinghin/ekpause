@@ -377,7 +377,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         save(
             dimStage.environment(\.colorScheme, .dark),
             size: NSSize(width: 1280, height: 800),
-            to: dir.appendingPathComponent("overlay-fullScreenDim-resting.png")
+            to: dir.appendingPathComponent("overlay-full-dim.png"),
+            scale: 1
         )
 
         // Full screen — takeover: full-bleed gradient on a 1280×800 display and a 1280×720
@@ -396,7 +397,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         save(
             BreakOverlayView(model: takeoverResting).environment(\.colorScheme, .dark),
             size: NSSize(width: 1280, height: 800),
-            to: dir.appendingPathComponent("overlay-full-takeover-resting.png")
+            to: dir.appendingPathComponent("overlay-full-takeover.png"),
+            scale: 1
         )
         let takeoverLong = OverlayModel(
             total: 300,
@@ -413,7 +415,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         save(
             BreakOverlayView(model: takeoverLong).environment(\.colorScheme, .dark),
             size: NSSize(width: 1280, height: 720),
-            to: dir.appendingPathComponent("overlay-full-takeover-720-long.png")
+            to: dir.appendingPathComponent("overlay-full-takeover-720-long.png"),
+            scale: 1
         )
 
         save(HeadsUpPillView(model: pill).environment(\.colorScheme, .dark),
@@ -428,7 +431,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let settingsModel = SettingsModel()
         for tab in SettingsTab.allCases {
             settingsModel.tab = tab
-            let size = NSSize(width: 600, height: tab == .sounds ? 780 : 700)
+            let size = NSSize(width: 600, height: 700)
             let hosting = NSHostingView(rootView: SettingsView(model: settingsModel).environment(\.colorScheme, .dark))
             hosting.frame = NSRect(origin: .zero, size: size)
             let window = NSWindow(
@@ -525,10 +528,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     @MainActor
-    private func save<Content: View>(_ view: Content, size: NSSize, to url: URL) {
+    private func save<Content: View>(
+        _ view: Content,
+        size: NSSize,
+        to url: URL,
+        scale: CGFloat = 2
+    ) {
         let renderer = ImageRenderer(content: view)
         renderer.proposedSize = ProposedViewSize(width: size.width, height: size.height)
-        renderer.scale = 2
+        renderer.scale = scale
         guard let cgImage = renderer.cgImage else { return }
         let rep = NSBitmapImageRep(cgImage: cgImage)
         guard let data = rep.representation(using: .png, properties: [:]) else { return }

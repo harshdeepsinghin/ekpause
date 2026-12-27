@@ -1,25 +1,24 @@
 import CoreGraphics
-import EkPauseCore
 
 /// Per-size metrics for the break card. Standard matches the original 440×320 card
 /// exactly; Compact and Large scale the ring, type and spacing independently so text
 /// and buttons never clip at any size.
-struct OverlayLayout {
-    let panelSize: CGSize
-    let ringSize: CGFloat
-    let ringLineWidth: CGFloat
-    let ringFontSize: CGFloat
-    let ringUnitFontSize: CGFloat
-    let titleFontSize: CGFloat
-    let subtitleFontSize: CGFloat
-    let subtitleWidth: CGFloat
-    let subtitleHeight: CGFloat
-    let controlFontSize: CGFloat
-    let horizontalPadding: CGFloat
-    let topPadding: CGFloat
-    let bottomPadding: CGFloat
+public struct OverlayLayout: Equatable {
+    public let panelSize: CGSize
+    public let ringSize: CGFloat
+    public let ringLineWidth: CGFloat
+    public let ringFontSize: CGFloat
+    public let ringUnitFontSize: CGFloat
+    public let titleFontSize: CGFloat
+    public let subtitleFontSize: CGFloat
+    public let subtitleWidth: CGFloat
+    public let subtitleHeight: CGFloat
+    public let controlFontSize: CGFloat
+    public let horizontalPadding: CGFloat
+    public let topPadding: CGFloat
+    public let bottomPadding: CGFloat
 
-    static func forSize(_ size: BreakCardSize, containerSize: CGSize? = nil) -> OverlayLayout {
+    public static func forSize(_ size: BreakCardSize, containerSize: CGSize? = nil) -> OverlayLayout {
         switch size {
         case .compact:
             return OverlayLayout(
@@ -116,17 +115,17 @@ struct OverlayLayout {
 }
 
 extension OverlayLayout {
-    var longTitleFontSize: CGFloat { titleFontSize - 2 }
-    var ringCornerRadius: CGFloat { (ringSize * 0.23).rounded() }
-    var titleTopPadding: CGFloat { (ringFontSize * 0.35).rounded() }
-    var checkmarkFontSize: CGFloat { (ringSize * 40 / 122).rounded() }
-    var buttonVerticalPadding: CGFloat { max(5, (controlFontSize * 0.6).rounded()) }
-    var snoozeHorizontalPadding: CGFloat { max(10, (controlFontSize * 1.23).rounded()) }
-    var skipHorizontalPadding: CGFloat { max(12, (controlFontSize * 1.54).rounded()) }
-    var secondaryControlFontSize: CGFloat { controlFontSize - 0.5 }
+    public var longTitleFontSize: CGFloat { titleFontSize - 2 }
+    public var ringCornerRadius: CGFloat { (ringSize * 0.23).rounded() }
+    public var titleTopPadding: CGFloat { (ringFontSize * 0.35).rounded() }
+    public var checkmarkFontSize: CGFloat { (ringSize * 40 / 122).rounded() }
+    public var buttonVerticalPadding: CGFloat { max(5, (controlFontSize * 0.6).rounded()) }
+    public var snoozeHorizontalPadding: CGFloat { max(10, (controlFontSize * 1.23).rounded()) }
+    public var skipHorizontalPadding: CGFloat { max(12, (controlFontSize * 1.54).rounded()) }
+    public var secondaryControlFontSize: CGFloat { controlFontSize - 0.5 }
 
     // The soft mint glow scales with the ring; standard's values stay 340 / 26 / -75.
-    var glowDiameter: CGFloat { 340 * (ringSize / 122) }
-    var glowBlur: CGFloat { 26 * (ringSize / 122) }
-    var glowOffsetY: CGFloat { -75 * (ringSize / 122) }
+    public var glowDiameter: CGFloat { 340 * (ringSize / 122) }
+    public var glowBlur: CGFloat { 26 * (ringSize / 122) }
+    public var glowOffsetY: CGFloat { -75 * (ringSize / 122) }
 }

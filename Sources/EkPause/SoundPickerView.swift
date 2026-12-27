@@ -51,6 +51,9 @@ struct SoundPickerView: NSViewRepresentable {
         table.onClickBegan = { [weak coordinator] in coordinator?.rowClickBegan() }
         table.onRowClick = { [weak coordinator] row in coordinator?.rowClickEnded(row: row) }
 
+        scrollView.onWindowChanged = { [weak coordinator] window in
+            coordinator?.attachWindow(window)
+        }
         scrollView.documentView = table
         coordinator.attach(scrollView: scrollView, table: table)
         coordinator.update(
@@ -62,11 +65,9 @@ struct SoundPickerView: NSViewRepresentable {
         )
         // Make keyboard navigation work as soon as the Sounds tab opens, without
         // requiring a click first. Focus still moves normally to sliders/pickers.
-        DispatchQueue.main.async { [weak table] in
-            guard let table, let window = table.window, window.isKeyWindow else { return }
-            if window.firstResponder !== table {
-                window.makeFirstResponder(table)
-            }
+        DispatchQueue.main.async { [weak coordinator, weak table] in
+            guard let coordinator, let table, let window = table.window, window.isKeyWindow else { return }
+            coordinator.autoFocusIfAppropriate(table: table, window: window)
         }
         return scrollView
     }
@@ -90,21 +91,25 @@ struct SoundPickerView: NSViewRepresentable {
         static let headerHeight: CGFloat = 22
         static let previewDelay: TimeInterval = 0.2
 
-        private(set) var sounds: [AlertSound] = []
-        private(set) var selected: AlertSound = .fallback
-        private(set) var previous: AlertSound?
+        private var state = SoundPickerState(sounds: [], selected: .fallback, previous: nil)
 
         private var onPreview: (AlertSound) -> Void = { _ in }
         private var onCommit: (AlertSound) -> Void = { _ in }
         private weak var scrollView: SoundPickerScrollView?
         private weak var tableView: SoundListTableView?
+        private weak var observedWindow: NSWindow?
 
         private var pendingPreview: DispatchWorkItem?
+        private var windowObservers: [NSObjectProtocol] = []
         private var isSyncingSelection = false
         private var suppressRowClick = false
         private var selectionBeforeClick: Int?
         private var lastActivation: (row: Int, sound: AlertSound, time: Date)?
         private var configured = false
+        private var didAutoFocus = false
+
+        private var sounds: [AlertSound] { state.sounds }
+        private var selected: AlertSound { state.selected }
 
         func attach(scrollView: SoundPickerScrollView, table: SoundListTableView) {
             self.scrollView = scrollView
@@ -121,37 +126,73 @@ struct SoundPickerView: NSViewRepresentable {
             self.onPreview = onPreview
             self.onCommit = onCommit
 
-            let soundsChanged = !configured || sounds != self.sounds
-            let selectionChanged = !configured || selected != self.selected
-            let previousChanged = !configured || previous != self.previous
-
-            self.sounds = sounds
-            self.selected = selected
-            self.previous = previous
-            configured = true
-
-            if soundsChanged {
+            if !configured || sounds != state.sounds {
+                state = SoundPickerState(sounds: sounds, selected: selected, previous: previous)
+                configured = true
                 cancelPendingPreview()
                 isSyncingSelection = true
                 reloadAll()
                 selectSavedRowWithoutPreview()
                 isSyncingSelection = false
-            } else if selectionChanged || previousChanged {
-                if selectionChanged {
-                    cancelPendingPreview()
-                    isSyncingSelection = true
-                    reloadVisibleRows()
-                    selectSavedRowWithoutPreview()
-                    isSyncingSelection = false
-                } else {
-                    reloadVisibleRows()
-                }
+                return
+            }
+
+            let selectionChanged = selected != state.selected
+            let previousChanged = previous != state.previous
+            guard selectionChanged || previousChanged else { return }
+
+            state.syncCommitted(selected: selected, previous: previous)
+            if selectionChanged {
+                cancelPendingPreview()
+                isSyncingSelection = true
+                reloadVisibleRows()
+                selectSavedRowWithoutPreview()
+                isSyncingSelection = false
+            } else {
+                reloadVisibleRows()
             }
         }
 
         func tearDown() {
-            pendingPreview?.cancel()
-            pendingPreview = nil
+            cancelPendingPreview()
+            removeWindowObservers()
+        }
+
+        // MARK: Window lifecycle & focus
+
+        func attachWindow(_ window: NSWindow?) {
+            guard window !== observedWindow else { return }
+            removeWindowObservers()
+            observedWindow = window
+            guard let window else { return }
+            let center = NotificationCenter.default
+            // A closed or resigned Settings window should never play a delayed preview.
+            windowObservers.append(center.addObserver(
+                forName: NSWindow.didResignKeyNotification,
+                object: window,
+                queue: .main
+            ) { [weak self] _ in self?.cancelPendingPreview() })
+            windowObservers.append(center.addObserver(
+                forName: NSWindow.willCloseNotification,
+                object: window,
+                queue: .main
+            ) { [weak self] _ in self?.cancelPendingPreview() })
+        }
+
+        private func removeWindowObservers() {
+            windowObservers.forEach(NotificationCenter.default.removeObserver)
+            windowObservers.removeAll()
+            observedWindow = nil
+        }
+
+        func autoFocusIfAppropriate(table: SoundListTableView, window: NSWindow) {
+            guard !didAutoFocus else { return }
+            didAutoFocus = true
+            if window.firstResponder === table { return }
+            // Don't steal focus the user already moved to another control.
+            if window.firstResponder is NSControl { return }
+            if window.firstResponder is NSTextView { return }
+            window.makeFirstResponder(table)
         }
 
         // MARK: Table data & rows
@@ -185,8 +226,8 @@ struct SoundPickerView: NSViewRepresentable {
 
         private func makeRowView(row: Int) -> SoundRowView {
             let sound = sounds[row]
-            let isSelected = sound == selected
-            let isPrevious = sound == previous && previous != selected
+            let isSelected = sound == state.selected
+            let isPrevious = sound == state.previousIfDistinct
             return SoundRowView(
                 sound: sound,
                 isSelected: isSelected,
@@ -247,6 +288,7 @@ struct SoundPickerView: NSViewRepresentable {
             guard !isSyncingSelection, let table = tableView else { return }
             let row = table.selectedRow
             guard sounds.indices.contains(row) else { return }
+            state.highlight(sounds[row])
             table.scrollRowToVisible(row)
             schedulePreview(sounds[row])
         }
@@ -297,6 +339,7 @@ struct SoundPickerView: NSViewRepresentable {
 
         private func selectRowWithoutPreview(_ row: Int) {
             guard let table = tableView, sounds.indices.contains(row) else { return }
+            state.highlight(sounds[row])
             isSyncingSelection = true
             table.selectRowIndexes(IndexSet(integer: row), byExtendingSelection: false)
             table.scrollRowToVisible(row)
@@ -309,14 +352,15 @@ struct SoundPickerView: NSViewRepresentable {
             guard let table = tableView else { return }
             cancelPendingPreview()
             let tableRow = table.selectedRow
-            let index = sounds.indices.contains(tableRow) ? tableRow : (row(for: selected) ?? -1)
+            let index = sounds.indices.contains(tableRow) ? tableRow : state.highlightedIndex
             guard sounds.indices.contains(index) else { return }
+            state.highlight(sounds[index])
             onPreview(sounds[index])
         }
 
         func commitHighlighted() {
             guard let table = tableView else { return }
-            let row = table.selectedRow
+            let row = sounds.indices.contains(table.selectedRow) ? table.selectedRow : state.highlightedIndex
             guard sounds.indices.contains(row) else { return }
             activate(row: row)
         }
@@ -340,8 +384,9 @@ struct SoundPickerView: NSViewRepresentable {
                 table.window?.makeFirstResponder(table)
             }
             selectRowWithoutPreview(row)
-            onCommit(sound)
-            onPreview(sound)
+            let committed = state.commitHighlighted()
+            onCommit(committed)
+            onPreview(committed)
         }
 
         func rowClickBegan() {
@@ -462,6 +507,13 @@ struct SoundRowView: View {
 
 /// Scroll view that keeps the table column exactly as wide as the visible list.
 final class SoundPickerScrollView: NSScrollView {
+    var onWindowChanged: ((NSWindow?) -> Void)?
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        onWindowChanged?(window)
+    }
+
     override func layout() {
         super.layout()
         guard let table = documentView as? NSTableView,

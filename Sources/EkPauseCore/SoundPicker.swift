@@ -25,6 +25,23 @@ public struct SoundSelection: Equatable, Sendable {
     }
 }
 
+/// Persisted sound preference state after a user selection. Choosing a sound commits it
+/// through `SoundSelection` (keeping the previous marker accurate) and turns sounds on.
+public struct SoundPreferences: Equatable, Sendable {
+    public var selection: SoundSelection
+    public var isEnabled: Bool
+
+    public init(selected: AlertSound, previous: AlertSound? = nil, isEnabled: Bool) {
+        self.selection = SoundSelection(selected: selected, previous: previous)
+        self.isEnabled = isEnabled
+    }
+
+    public mutating func select(_ sound: AlertSound) {
+        selection.commit(sound)
+        isEnabled = true
+    }
+}
+
 /// Pure keyboard highlight/commit state for the Settings sound picker. Moving the
 /// highlight never changes the saved selection; only an explicit commit does.
 public struct SoundPickerState: Equatable {

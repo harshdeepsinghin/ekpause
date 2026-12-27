@@ -34,9 +34,13 @@ All notable changes to EkPause are documented here. The format is based on
 
 ### Changed
 
-- Settings → Sounds focuses the sound list when the tab opens so keyboard navigation works
-  immediately, with no blue focus-ring outline; previews never commit, and selecting a sound from
-  the menu or Settings consistently records the previous choice.
+The Settings → Sounds picker is 240 pt tall so the whole tab (including keyboard hint and sound
+status) fits the default 600×700 Settings window; the sound picker and Settings selection paths
+now run on the tested `SoundPickerState`/`SoundPreferences` core logic, and `OverlayLayout` moved
+to `EkPauseCore` with metric tests. Preview renders now emit `overlay-full-dim.png` and
+`overlay-full-takeover.png` at a deterministic 1280×800; documentation screenshot commands with
+launch overrides are in the README, and the sounds/breaks screenshots plus site assets were
+regenerated at 600×700.
 
 - `scripts/install.sh` hardened: checks macOS 13+ and Xcode Command Line Tools, supports
   `INSTALL_DIR` / `--no-launch`, replaces an existing install without leaving duplicate copies,
