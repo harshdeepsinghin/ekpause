@@ -385,6 +385,10 @@ struct SoundPickerView: NSViewRepresentable {
             }
             selectRowWithoutPreview(row)
             let committed = state.commitHighlighted()
+            // The state commit above already updated selected/previous, so SwiftUI's follow-up
+            // update will see no change; refresh rows here so the checkmark and Previous badge
+            // reflect the committed selection immediately.
+            reloadVisibleRows()
             onCommit(committed)
             onPreview(committed)
         }
