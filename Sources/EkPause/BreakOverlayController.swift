@@ -1,14 +1,19 @@
 import AppKit
+import EkPauseCore
 import SwiftUI
 
 final class BreakOverlayController {
     private var panel: FloatingPanel?
+    private var dimPanel: DimPanel?
     private var model: OverlayModel?
     private var keyMonitor: Any?
+    private var screenObserver: NSObjectProtocol?
     private var hideWorkItem: DispatchWorkItem?
     private var isResting = false
     private var isStrict = false
     private var shownAt = Date.distantPast
+    private var priorApp: NSRunningApplication?
+    private var activatedForTakeover = false
 
     private(set) var isVisible = false
 
@@ -34,6 +39,7 @@ final class BreakOverlayController {
         snoozeAvailable: Bool,
         snoozeLabel: String,
         isLongBreak: Bool = false,
+        cardSize requestedSize: BreakCardSize = .standard,
         onSkip: @escaping () -> Void,
         onSnooze: @escaping () -> Void
     ) {
@@ -42,6 +48,11 @@ final class BreakOverlayController {
         self.isResting = true
         self.onSkip = onSkip
         self.onSnooze = onSnooze
+
+        // Full-screen modes need a screen to cover; fall back to the standard card if the
+        // display list is momentarily empty.
+        let screen = PanelSupport.activeScreen()
+        let cardSize = requestedSize.isFullScreen && screen == nil ? BreakCardSize.standard : requestedSize
 
         let total = max(1, restDuration)
         let tip: String
@@ -59,30 +70,54 @@ final class BreakOverlayController {
             tip: tip,
             isLongBreak: isLongBreak,
             onSkip: { [weak self] in self?.onSkip?() },
-            onSnooze: { [weak self] in self?.onSnooze?() }
+            onSnooze: { [weak self] in self?.onSnooze?() },
+            cardSize: cardSize
         )
         self.model = model
 
-        let size = NSSize(width: 440, height: 320)
-        guard let screen = PanelSupport.activeScreen() else { return }
-        let origin = NSPoint(
-            x: screen.frame.midX - size.width / 2,
-            y: screen.frame.midY - size.height / 2 + 24
-        )
-        let panel = FloatingPanel(
-            contentRect: NSRect(origin: origin, size: size),
-            styleMask: [.borderless, .nonactivatingPanel],
-            backing: .buffered,
-            defer: false
-        )
+        guard let screen else { return }
+
+        // Takeover intentionally brings EkPause forward and holds input; remember the app that
+        // had focus so it can be restored when the break ends.
+        if cardSize == .fullScreenTakeover {
+            if let front = NSWorkspace.shared.frontmostApplication,
+               front.processIdentifier != ProcessInfo.processInfo.processIdentifier {
+                priorApp = front
+            }
+        }
+
+        if cardSize == .fullScreenDim {
+            let dim = makeDimPanel(on: screen)
+            self.dimPanel = dim
+            dim.orderFrontRegardless()
+        }
+
+        let isTakeover = cardSize == .fullScreenTakeover
+        let layout = OverlayLayout.forSize(cardSize, containerSize: screen.frame.size)
+        let size = NSSize(width: layout.panelSize.width, height: layout.panelSize.height)
+        let origin = Self.cardOrigin(for: cardSize, size: size, on: screen)
+        let style: NSWindow.StyleMask = isTakeover ? [.borderless] : [.borderless, .nonactivatingPanel]
+        let panel: FloatingPanel = isTakeover
+            ? TakeoverPanel(
+                contentRect: NSRect(origin: origin, size: size),
+                styleMask: style,
+                backing: .buffered,
+                defer: false
+            )
+            : FloatingPanel(
+                contentRect: NSRect(origin: origin, size: size),
+                styleMask: style,
+                backing: .buffered,
+                defer: false
+            )
         panel.level = .screenSaver
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
         panel.isOpaque = false
         panel.backgroundColor = .clear
-        panel.hasShadow = true
+        panel.hasShadow = !isTakeover
         panel.hidesOnDeactivate = false
         panel.isReleasedWhenClosed = false
-        panel.isMovableByWindowBackground = true
+        panel.isMovableByWindowBackground = !cardSize.isFullScreen
         panel.animationBehavior = .none
         // Best-effort exclusion from captures. Recent ScreenCaptureKit-based capture can ignore
         // this, so call/screen-share suppression remains the primary safeguard.
@@ -92,15 +127,26 @@ final class BreakOverlayController {
             rootView: BreakOverlayView(model: model).environment(\.colorScheme, .dark)
         )
         hosting.frame = NSRect(origin: .zero, size: size)
+        hosting.autoresizingMask = [.width, .height]
         panel.contentView = hosting
         self.panel = panel
         isVisible = true
         shownAt = Date()
 
-        // Deliberately do NOT activate the app or make the panel key: typing keeps going to
-        // whatever the user was doing. Buttons use acceptsFirstMouse, so clicks work directly.
-        panel.orderFrontRegardless()
+        if isTakeover {
+            // Opt-in takeover: activate, make the full-screen panel key, and hold keys/clicks
+            // on this display until the break ends (Cmd+Tab still switches apps).
+            NSApp.activate(ignoringOtherApps: true)
+            activatedForTakeover = true
+            panel.makeKeyAndOrderFront(nil)
+            panel.orderFrontRegardless()
+        } else {
+            // Deliberately do NOT activate the app or make the panel key: typing keeps going to
+            // whatever the user was doing. Buttons use acceptsFirstMouse, so clicks work directly.
+            panel.orderFrontRegardless()
+        }
         installKeyMonitor()
+        installScreenObserver()
     }
 
     /// Briefly show a compliment after a completed rest, then close automatically.
@@ -129,15 +175,113 @@ final class BreakOverlayController {
 
     // MARK: - Private
 
+    private func makeDimPanel(on screen: NSScreen) -> DimPanel {
+        let dim = DimPanel(
+            contentRect: screen.frame,
+            styleMask: [.borderless],
+            backing: .buffered,
+            defer: false
+        )
+        dim.level = .screenSaver
+        dim.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
+        dim.isOpaque = false
+        dim.backgroundColor = .clear
+        dim.hasShadow = false
+        dim.ignoresMouseEvents = true
+        dim.hidesOnDeactivate = false
+        dim.isReleasedWhenClosed = false
+        dim.isMovableByWindowBackground = false
+        dim.animationBehavior = .none
+        dim.sharingType = .none
+
+        let hosting = NSHostingView(
+            rootView: DimBackdropView().environment(\.colorScheme, .dark)
+        )
+        hosting.frame = NSRect(origin: .zero, size: screen.frame.size)
+        hosting.autoresizingMask = [.width, .height]
+        dim.contentView = hosting
+        return dim
+    }
+
+    private static func cardOrigin(for cardSize: BreakCardSize, size: NSSize, on screen: NSScreen) -> NSPoint {
+        switch cardSize {
+        case .fullScreenDim:
+            return NSPoint(
+                x: screen.frame.midX - size.width / 2,
+                y: screen.frame.midY - size.height / 2
+            )
+        case .fullScreenTakeover:
+            return screen.frame.origin
+        default:
+            return NSPoint(
+                x: screen.frame.midX - size.width / 2,
+                y: screen.frame.midY - size.height / 2 + 24
+            )
+        }
+    }
+
+    private func installScreenObserver() {
+        removeScreenObserver()
+        screenObserver = NotificationCenter.default.addObserver(
+            forName: NSApplication.didChangeScreenParametersNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            self?.screensDidChange()
+        }
+    }
+
+    private func removeScreenObserver() {
+        if let screenObserver {
+            NotificationCenter.default.removeObserver(screenObserver)
+            self.screenObserver = nil
+        }
+    }
+
+    private func screensDidChange() {
+        guard isVisible else { return }
+        guard let screen = PanelSupport.activeScreen() else {
+            closePanel()
+            return
+        }
+        dimPanel?.setFrame(screen.frame, display: true)
+        guard let panel, let model else { return }
+        let layout = OverlayLayout.forSize(model.cardSize, containerSize: screen.frame.size)
+        let size = NSSize(width: layout.panelSize.width, height: layout.panelSize.height)
+        let origin = Self.cardOrigin(for: model.cardSize, size: size, on: screen)
+        panel.setFrame(NSRect(origin: origin, size: size), display: true)
+    }
+
     private func closePanel() {
         hideWorkItem?.cancel()
         hideWorkItem = nil
         removeKeyMonitor()
+        removeScreenObserver()
+        // Capture focus state before ordering out panels: closing the last window can make an
+        // accessory app inactive, which would otherwise skip focus restoration.
+        let restoreFocus = activatedForTakeover && NSApp.isActive
+        activatedForTakeover = false
+        let prior = priorApp
+        priorApp = nil
+        dimPanel?.orderOut(nil)
+        dimPanel = nil
         panel?.orderOut(nil)
         panel = nil
         model = nil
         isVisible = false
         isResting = false
+        if restoreFocus, let prior, !prior.isTerminated {
+            prior.activate(options: [])
+            // An activation requested from inside key-event handling (e.g. Esc skip) can be
+            // dropped by AppKit; retry once on the next run-loop turn if focus didn't move.
+            DispatchQueue.main.async { [weak self] in
+                guard self?.panel == nil else { return }
+                if NSWorkspace.shared.frontmostApplication?.processIdentifier
+                    != prior.processIdentifier {
+                    prior.activate(options: [])
+                }
+            }
+        }
     }
 
     private func installKeyMonitor() {
@@ -150,7 +294,10 @@ final class BreakOverlayController {
             guard panel.isKeyWindow else { return event }
             if Date().timeIntervalSince(self.shownAt) < 1.5 { return nil }
             if self.isStrict || !self.isResting { return nil }
-            self.onSkip?()
+            // Run the skip on the next run-loop turn so takeover focus restoration happens
+            // outside key-event dispatch (activation requests can be dropped from there).
+            let skip = self.onSkip
+            DispatchQueue.main.async { skip?() }
             return nil
         }
     }

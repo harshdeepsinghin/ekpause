@@ -72,16 +72,19 @@ final class SettingsModel: ObservableObject {
         notifyChanged()
     }
 
-    func selectSound(_ sound: AlertSound) {
-        settings.alertSound = sound
-        // Choosing an alert sound is an explicit request to hear it, so turn sounds on too.
-        if !settings.soundEnabled { settings.soundEnabled = true }
-        preview(sound)
+    /// Explicitly chosen sound: persists it, records the previous sound and turns
+    /// sounds on. Playback is the picker's job so browsing can preview separately.
+    func commitSound(_ sound: AlertSound) {
+        settings.selectAlertSound(sound)
         notifyChanged()
     }
 
+    func previewSound(_ sound: AlertSound) {
+        SoundPlayer.shared.play(sound, volume: settings.soundVolume)
+    }
+
     func preview(_ sound: AlertSound? = nil) {
-        SoundPlayer.shared.play(sound ?? settings.alertSound, volume: settings.soundVolume)
+        previewSound(sound ?? settings.alertSound)
     }
 
     func volumePercentText(_ volume: Double) -> String {
@@ -205,6 +208,11 @@ struct SettingsView: View {
                                 .foregroundStyle(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
                                 .padding(.top, 2)
+                            Button("View Releases on GitHub…") {
+                                NSWorkspace.shared.open(AppInfo.releasesURL)
+                            }
+                            .buttonStyle(.link)
+                            .padding(.top, 2)
                         }
                     }
                 }
@@ -264,6 +272,27 @@ struct SettingsView: View {
                         .labelsHidden()
                         .disabled(model.settings.longBreakEvery == 0)
                         .opacity(model.settings.longBreakEvery == 0 ? 0.45 : 1)
+                    }
+                }
+
+                card("Break card") {
+                    pickerRow(
+                        "Size",
+                        subtitle: "Size of the break card on screen.",
+                        width: 210
+                    ) {
+                        Picker("Break card size", selection: model.binding(\.breakCardSize)) {
+                            ForEach(
+                                [BreakCardSize.compact, .standard, .large, .fullScreenDim, .fullScreenTakeover],
+                                id: \.self
+                            ) { size in
+                                Text(cardSizeTitle(size)).tag(size)
+                            }
+                        }
+                        .labelsHidden()
+                    }
+                    if let note = breakCardSizeNote {
+                        caption(note)
                     }
                 }
 
@@ -340,21 +369,23 @@ struct SettingsView: View {
 
                 card("Choose a sound") {
                     caption(
-                        "Click a name to select and hear it. \(AlertSound.systemAvailable.count) built-in macOS tones plus \(SoundPlayer.availableCustomSounds.count) original \(AppInfo.displayName) tones bundled — no downloads."
+                        "Click a name to select and hear it, or use ↑/↓ to preview, Space to replay, and ↩ or click to choose. \(AlertSound.systemAvailable.count) built-in macOS tones plus \(SoundPlayer.availableCustomSounds.count) original \(AppInfo.displayName) tones bundled — no downloads."
                     )
-                    VStack(alignment: .leading, spacing: 2) {
-                        soundSection("macOS built-in", sounds: AlertSound.systemAvailable)
-                        soundSection("\(AppInfo.displayName) originals", sounds: SoundPlayer.availableCustomSounds)
-                    }
+                    SoundPickerView(
+                        sounds: AlertSound.systemAvailable + SoundPlayer.availableCustomSounds,
+                        selected: model.settings.alertSound,
+                        previous: model.settings.previousAlertSound,
+                        onPreview: { model.previewSound($0) },
+                        onCommit: { model.commitSound($0) }
+                    )
+                    .frame(height: 240)
                     .padding(.top, 2)
-                    HStack {
-                        Button {
-                            model.preview()
-                        } label: {
-                            Label("Test \(model.settings.alertSound.displayName)", systemImage: "play.fill")
-                        }
-                        .controlSize(.regular)
-                        Spacer()
+
+                    HStack(spacing: 12) {
+                        Text("↑/↓ preview · Space replay · ↩ select")
+                            .font(.system(size: 11.5))
+                            .foregroundStyle(.secondary)
+                        Spacer(minLength: 8)
                         Text(model.settings.soundEnabled ? "Sounds are on" : "Sounds are off — previews still play")
                             .font(.system(size: 11.5))
                             .foregroundStyle(.secondary)
@@ -364,71 +395,6 @@ struct SettingsView: View {
             }
             .padding(22)
         }
-    }
-
-    @ViewBuilder
-    private func soundSection(_ title: String, sounds: [AlertSound]) -> some View {
-        if !sounds.isEmpty {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title.uppercased())
-                    .font(.system(size: 10, weight: .semibold))
-                    .tracking(0.6)
-                    .foregroundStyle(.secondary)
-                    .padding(.horizontal, 10)
-                    .padding(.top, 10)
-                    .padding(.bottom, 2)
-                ForEach(sounds) { sound in
-                    soundRow(sound)
-                }
-            }
-        }
-    }
-
-    private func soundRow(_ sound: AlertSound) -> some View {
-        let selected = model.settings.alertSound == sound
-        return HStack(spacing: 8) {
-            Button {
-                model.selectSound(sound)
-            } label: {
-                HStack(spacing: 10) {
-                    Image(systemName: selected ? "checkmark.circle.fill" : "circle")
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(selected ? accent : Color.secondary.opacity(0.55))
-                        .frame(width: 18)
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(sound.displayName)
-                            .font(.system(size: 13, weight: selected ? .semibold : .regular))
-                            .foregroundStyle(.primary)
-                        Text(sound.tone)
-                            .font(.system(size: 11))
-                            .foregroundStyle(.secondary)
-                    }
-                    Spacer(minLength: 0)
-                }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityLabel("\(sound.displayName), \(sound.tone)")
-            .accessibilityAddTraits(selected ? [.isSelected] : [])
-
-            Button {
-                model.preview(sound)
-            } label: {
-                Image(systemName: "play.circle.fill")
-                    .font(.system(size: 19))
-                    .foregroundStyle(accent)
-            }
-            .buttonStyle(.plain)
-            .help("Preview \(sound.displayName)")
-            .accessibilityLabel("Preview \(sound.displayName)")
-        }
-        .padding(.vertical, 6)
-        .padding(.horizontal, 10)
-        .background(
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(selected ? accent.opacity(0.12) : Color.clear)
-        )
     }
 
     // MARK: - Building blocks
@@ -476,6 +442,7 @@ struct SettingsView: View {
     private func pickerRow<Control: View>(
         _ title: String,
         subtitle: String? = nil,
+        width: CGFloat = 180,
         @ViewBuilder control: () -> Control
     ) -> some View {
         HStack(alignment: .center, spacing: 12) {
@@ -493,7 +460,28 @@ struct SettingsView: View {
             control()
                 .labelsHidden()
                 .pickerStyle(.menu)
-                .frame(width: 180)
+                .frame(width: width)
+        }
+    }
+
+    private var breakCardSizeNote: String? {
+        switch model.settings.breakCardSize {
+        case .fullScreenDim:
+            return "Covers the active display with a dim backdrop until the break ends (including long breaks). Clicks outside the card still reach your app."
+        case .fullScreenTakeover:
+            return "Full screen — takeover covers the active display and holds clicks and keyboard until the break ends, including long breaks. Skip/Snooze and Esc work as usual unless strict mode is on. Cmd+Tab still switches apps."
+        default:
+            return nil
+        }
+    }
+
+    private func cardSizeTitle(_ size: BreakCardSize) -> String {
+        switch size {
+        case .compact: return "Compact"
+        case .standard: return "Standard"
+        case .large: return "Large"
+        case .fullScreenDim: return "Full screen — dim"
+        case .fullScreenTakeover: return "Full screen — takeover"
         }
     }
 

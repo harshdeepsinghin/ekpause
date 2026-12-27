@@ -45,11 +45,18 @@ jobs:
           cat > release-notes.md <<EOF
           ## EkPause ${TAG#v}
 
-          Universal macOS app (Apple Silicon + Intel), macOS 13 or later.
+          Every 20 minutes of screen time, look 20 feet away for 20 seconds — and it stays quiet during calls, full-screen video, and presentations.
 
-          Signing: this build is ad-hoc signed and not notarized. On another Mac, macOS may ask you to allow it in System Settings → Privacy & Security, or you can build from source with ./scripts/install.sh.
+          **Download:** unzip EkPause-${VERSION}.zip, verify the checksum, and follow [docs/INSTALL.md](https://github.com/harshdeepsinghin/ekpause/blob/main/docs/INSTALL.md#download-the-app-most-people) for first launch on macOS 13+.
 
-          Checksum: see EkPause-${VERSION}.zip.sha256.
+          **Build from source (for developers):**
+          \`\`\`sh
+          git clone --depth 1 --branch v${VERSION} https://github.com/harshdeepsinghin/ekpause.git && cd ekpause && ./scripts/install.sh
+          \`\`\`
+
+          **Signing:** ad-hoc signed and not notarized (the Apple Developer Program costs \$99/year; this is a volunteer MIT project). Verify the SHA-256 checksum or build from source to avoid the Gatekeeper prompt.
+
+          Checksum: EkPause-${VERSION}.zip.sha256.
           EOF
           gh release create "$TAG" "$ZIP" "$ZIP.sha256" \
             --title "EkPause ${TAG#v}" \

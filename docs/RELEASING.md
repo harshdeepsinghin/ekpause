@@ -10,7 +10,10 @@ This guide is for maintainers cutting a new version.
    - `Sources/EkPause/AppInfo.swift`: the fallback `version` and `build` strings.
 2. Move the relevant `CHANGELOG.md` entries from `Unreleased` into a new version section with the
    release date.
-3. Commit the changes to `main` and make sure CI is green.
+3. Update the release-tag-pinned install command in `README.md` and `site/index.html` to the new
+   version (for example `--branch v1.2.3`). `./scripts/check-docs-sync.sh` (run in CI) fails if
+   either literal does not match `Support/Info.plist` `CFBundleShortVersionString`.
+4. Commit the changes to `main` and make sure CI is green.
 
 ## 2. Build and test locally
 
@@ -76,10 +79,49 @@ gh release upload v1.2.0 dist/EkPause-1.2.0.zip dist/EkPause-1.2.0.zip.sha256 --
 
 ## 4. Post-release checks
 
-- Open the GitHub Release and confirm the zip and `.sha256` are attached.
+- Open the GitHub Release and confirm the zip, `.sha256`, and the new release-note copy (promise,
+  download/install links, pinned source command) are present.
 - Download the zip on a clean Mac and check:
-  - The app launches (or Gatekeeper instructions are accurate if ad-hoc signed).
+  - The app launches (or Gatekeeper instructions in `docs/INSTALL.md` are accurate if ad-hoc signed).
   - `EkPause --version` matches the release.
   - Settings → Sounds previews both a macOS tone and an EkPause original tone.
   - `PrivacyInfo.xcprivacy` is present in `EkPause.app/Contents/Resources/`.
 - Update the `[Unreleased]` compare link in `CHANGELOG.md` if needed.
+
+## 5. One-time update of the current latest release notes
+
+The new release-note template applies automatically to future tags. To refresh the **current**
+latest release right after merging this documentation change (without cutting a new tag), edit
+that release's body once; leave older releases untouched:
+
+```sh
+# Build release-notes.md using the same copy as the release workflow, with the current tag/version
+gh release edit <current-tag> --notes-file release-notes.md
+```
+
+## 6. Enable GitHub Pages (once)
+
+The static site in `site/` deploys through `.github/workflows/pages.yml`. In the repository
+settings, open **Pages → Build and deployment → Source** and choose **GitHub Actions**. The site
+is then published at `https://github.com/harshdeepsinghin/ekpause` Pages URL
+(`https://harshdeepsinghin.github.io/ekpause/`). Only `site/` is uploaded as the artifact;
+internal notes are not part of the site.
+
+## 7. If notarization is funded
+
+Nothing here is required today; release builds stay ad-hoc signed. If the project ever receives
+sponsorship or a Developer ID, this is the short checklist:
+
+- Enroll in the Apple Developer Program (annual fee, currently $99/year) and create a
+  **Developer ID Application** certificate.
+- Add CI secrets for the certificate (base64 `.p12` + password) and notarization credentials
+  (App Store Connect API key or notarytool profile). Map them to the existing
+  `CODESIGN_IDENTITY` and `NOTARY_PROFILE` variables consumed by `scripts/release.sh`; update
+  `.github/workflows/release.yml` to pass them and import the certificate in the runner keychain.
+- Verify `codesign --verify --deep --strict`, `spctl --assess` and `xcrun stapler validate`; update
+  the release-notes signing sentence and `README.md`/`docs/INSTALL.md` (no more Open Anyway step).
+- Once the app is signed and notarized, submit the official Homebrew cask (`brew install --cask
+  ekpause`). Homebrew disables casks that fail Gatekeeper and removed `--no-quarantine` for all
+  taps (including custom taps), so notarization is a prerequisite — see
+  <https://github.com/Homebrew/brew/issues/20755>. Then remove the "Why isn't it notarized?"
+  caveats from `README.md`, `docs/INSTALL.md` and `site/index.html`.

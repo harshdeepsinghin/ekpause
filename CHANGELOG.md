@@ -6,6 +6,51 @@ All notable changes to EkPause are documented here. The format is based on
 
 ## [Unreleased]
 
+### Added
+
+- Value-first README and [`docs/INSTALL.md`](docs/INSTALL.md) install guide covering both the
+  download + first-launch path and the source build; free static landing page in `site/` deployed
+  with GitHub Pages.
+- **View Releases on GitHub…** menu item and Settings About link: opens the Releases page in your
+  default browser only when you choose it (no network code in the app; privacy audit updated to
+  allowlist exactly that URL).
+- Reworked first-run welcome card: explains the 20-20-20 loop, offers a try-break action using
+  the configured rest length, and states "No permissions. No account. No network."
+- Animated demo loop (heads-up pill → 20-second countdown → "Eyes rested") in the README and
+  landing page, generated reproducibly by `scripts/make-demo-gif.sh` (dev-only, ffmpeg).
+- Releasing runbook sections for a one-time release-notes refresh, GitHub Pages setup, and a
+  notarization-if-funded checklist; README Support section.
+- Keyboard-first sound picker in Settings → Sounds: ↑/↓ moves the highlight and auto-previews after
+  a brief settle, Space replays the highlighted sound, and Return/Enter or a click selects and
+  saves it (also turning sounds on). The previously selected sound keeps a small **Previous** tag,
+  each row has a play button, and the redundant bottom Test button was removed.
+- Break card sizes in Settings → Breaks: Compact, Standard (default, unchanged 440×320), Large,
+  **Full screen — dim** (click-through dim backdrop with a larger centered card on the active
+  display), and **Full screen — takeover** (full-bleed active-display break that holds clicks and
+  keyboard until it ends; Skip/Snooze/Esc still work unless strict mode is on, and Cmd+Tab still
+  switches apps). Both full-screen modes cover long breaks and observe display changes.
+- New settings keys: `previousAlertSound` and `breakCardSize` (unknown values fall back to
+  Standard); the menu and Settings now share the same alert-sound selection commit path.
+
+### Changed
+
+The Settings → Sounds picker is 240 pt tall so the whole tab (including keyboard hint and sound
+status) fits the default 600×700 Settings window; the sound picker and Settings selection paths
+now run on the tested `SoundPickerState`/`SoundPreferences` core logic, and `OverlayLayout` moved
+to `EkPauseCore` with metric tests. Preview renders now emit `overlay-full-dim.png` and
+`overlay-full-takeover.png` at a deterministic 1280×800; documentation screenshot commands with
+launch overrides are in the README, and the sounds/breaks screenshots plus site assets were
+regenerated at 600×700.
+
+- `scripts/install.sh` hardened: checks macOS 13+ and Xcode Command Line Tools, supports
+  `INSTALL_DIR` / `--no-launch`, replaces an existing install without leaving duplicate copies,
+  quits a running app before replacing it, and prints the installed path/version. CI smoke-tests
+  the installer.
+- README front page restructured around the download and source paths, with a release-tag-pinned
+  install command checked against the app version in CI.
+- Generated release notes now include the value promise, download/install links, and the pinned
+  source command.
+
 ## [1.2.2] - 2026-12-27
 
 ### Changed

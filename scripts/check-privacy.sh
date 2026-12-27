@@ -40,10 +40,41 @@ if grep -RIn 'SMAppService\|\.register()' Sources/EkPause | grep -v 'LoginItem.s
 fi
 
 echo "==> No network or telemetry APIs in app sources"
-if grep -RInE 'URLSession|URLRequest|NSURLConnection|NWConnection|NWListener|NWPathMonitor|CFSocket|CFStream|WKWebView|Telemetry|Analytics|Sentry|Firebase|Mixpanel|Amplitude|Segment|http://|https://' Sources; then
+if grep -RInE 'URLSession|URLRequest|NSURLConnection|NWConnection|NWListener|NWPathMonitor|CFSocket|CFStream|WKWebView|Telemetry|Analytics|Sentry|Firebase|Mixpanel|Amplitude|Segment' Sources; then
     echo "Network or telemetry API found in Sources." >&2
     exit 1
 fi
+python3 - <<'PY'
+import re
+from pathlib import Path
+
+allowed = "https://github.com/harshdeepsinghin/ekpause/releases/latest"
+url_re = re.compile(r"https?://[^\s\"'`]+")
+found = set()
+files_with_url = set()
+open_calls = []
+for path in sorted(Path("Sources").rglob("*")):
+    if not path.is_file():
+        continue
+    text = path.read_text(errors="ignore")
+    for match in url_re.finditer(text):
+        found.add(match.group(0))
+        files_with_url.add(str(path))
+    for lineno, line in enumerate(text.splitlines(), 1):
+        if "NSWorkspace.shared.open" in line:
+            open_calls.append((str(path), lineno, line.strip()))
+if found != {allowed}:
+    raise SystemExit(f"Unexpected URLs in Sources: {sorted(found)}")
+if files_with_url != {"Sources/EkPause/AppInfo.swift"}:
+    raise SystemExit(
+        f"URLs may only appear in Sources/EkPause/AppInfo.swift, found: {sorted(files_with_url)}"
+    )
+if not open_calls:
+    raise SystemExit("Missing allowed releases link opener")
+for path, lineno, line in open_calls:
+    if "NSWorkspace.shared.open(AppInfo.releasesURL)" not in line:
+        raise SystemExit(f"Unexpected NSWorkspace.shared.open at {path}:{lineno}: {line}")
+PY
 
 echo "==> Purpose-limited probe call sites"
 python3 - <<'PY'

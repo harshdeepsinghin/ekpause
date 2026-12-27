@@ -66,6 +66,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             }
             return
         }
+        if let index = args.firstIndex(of: "--render-demo-frames"), index + 1 < args.count {
+            let directory = args[index + 1]
+            Task { @MainActor in
+                self.renderDemoFrames(to: directory)
+                NSApp.terminate(nil)
+            }
+            return
+        }
 
         setupStatusItem()
         observeDisplaySleep()
@@ -133,6 +141,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
       --preview-completed    Show the “Eyes rested” card (dev)
       --preview-pill         Show the heads-up pill (dev)
       --render-preview DIR   Render UI states to PNGs in DIR and exit (dev)
+      --render-demo-frames DIR  Render deterministic demo frames in DIR and exit (dev)
     """
 
     private func startTimer() {
@@ -204,6 +213,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func showWelcomeIfNeeded() {
         guard !settings.hasSeenWelcome, engine.phase == .counting else { return }
         welcome.show(
+            restSeconds: Int(settings.restSeconds),
             onTakeBreak: { [weak self] in
                 self?.settings.hasSeenWelcome = true
                 self?.welcome.hide()
@@ -232,59 +242,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let dir = URL(fileURLWithPath: directory, isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
 
-        let resting = OverlayModel(
-            total: 20,
-            startedAt: Date(),
-            isStrict: false,
-            snoozeAvailable: true,
-            snoozeLabel: "2 min",
-            tip: "Find something far away and let your focus soften.",
-            onSkip: {},
-            onSnooze: {}
-        )
-        let restingExhausted = OverlayModel(
-            total: 20,
-            startedAt: Date(),
-            isStrict: false,
-            snoozeAvailable: false,
-            snoozeLabel: "2 min",
-            tip: "Blink slowly and take an easy breath.",
-            onSkip: {},
-            onSnooze: {}
-        )
-        let strict = OverlayModel(
-            total: 20,
-            startedAt: Date(),
-            isStrict: true,
-            snoozeAvailable: true,
-            snoozeLabel: "2 min",
-            tip: "Look out a window if you have one nearby.",
-            onSkip: {},
-            onSnooze: {}
-        )
-        let completed = OverlayModel(
-            total: 20,
-            startedAt: Date(),
-            isStrict: false,
-            snoozeAvailable: true,
-            snoozeLabel: "2 min",
-            tip: "",
-            onSkip: {},
-            onSnooze: {}
-        )
-        completed.mode = .completed
-
-        let longBreak = OverlayModel(
-            total: 300,
-            startedAt: Date(),
-            isStrict: false,
-            snoozeAvailable: true,
-            snoozeLabel: "2 min",
-            tip: "Stand up, stretch, and let your eyes focus far away.",
-            isLongBreak: true,
-            onSkip: {},
-            onSnooze: {}
-        )
         let pill = HeadsUpModel(
             seconds: 10,
             snoozeAvailable: true,
@@ -294,26 +251,179 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             onSnooze: {}
         )
 
-        save(BreakOverlayView(model: resting).environment(\.colorScheme, .dark),
-             size: NSSize(width: 440, height: 320),
-             to: dir.appendingPathComponent("overlay-resting.png"))
-        save(BreakOverlayView(model: restingExhausted).environment(\.colorScheme, .dark),
-             size: NSSize(width: 440, height: 320),
-             to: dir.appendingPathComponent("overlay-snooze-used.png"))
-        save(BreakOverlayView(model: strict).environment(\.colorScheme, .dark),
-             size: NSSize(width: 440, height: 320),
-             to: dir.appendingPathComponent("overlay-strict.png"))
-        save(BreakOverlayView(model: completed).environment(\.colorScheme, .dark),
-             size: NSSize(width: 440, height: 320),
-             to: dir.appendingPathComponent("overlay-completed.png"))
-        save(BreakOverlayView(model: longBreak).environment(\.colorScheme, .dark),
-             size: NSSize(width: 440, height: 320),
-             to: dir.appendingPathComponent("overlay-long.png"))
+        for cardSize in [BreakCardSize.compact, .standard, .large] {
+            let layout = OverlayLayout.forSize(cardSize)
+            let panelSize = NSSize(width: layout.panelSize.width, height: layout.panelSize.height)
+            let sizeName = cardSize.rawValue
+
+            let resting = OverlayModel(
+                total: 20,
+                startedAt: Date(),
+                isStrict: false,
+                snoozeAvailable: true,
+                snoozeLabel: "2 min",
+                tip: "Find something far away and let your focus soften.",
+                onSkip: {},
+                onSnooze: {},
+                cardSize: cardSize
+            )
+            let restingExhausted = OverlayModel(
+                total: 20,
+                startedAt: Date(),
+                isStrict: false,
+                snoozeAvailable: false,
+                snoozeLabel: "2 min",
+                tip: "Blink slowly and take an easy breath.",
+                onSkip: {},
+                onSnooze: {},
+                cardSize: cardSize
+            )
+            let strict = OverlayModel(
+                total: 20,
+                startedAt: Date(),
+                isStrict: true,
+                snoozeAvailable: true,
+                snoozeLabel: "2 min",
+                tip: "Look out a window if you have one nearby.",
+                onSkip: {},
+                onSnooze: {},
+                cardSize: cardSize
+            )
+            let completed = OverlayModel(
+                total: 20,
+                startedAt: Date(),
+                isStrict: false,
+                snoozeAvailable: true,
+                snoozeLabel: "2 min",
+                tip: "",
+                onSkip: {},
+                onSnooze: {},
+                cardSize: cardSize
+            )
+            completed.mode = .completed
+
+            let longBreak = OverlayModel(
+                total: 300,
+                startedAt: Date(),
+                isStrict: false,
+                snoozeAvailable: true,
+                snoozeLabel: "2 min",
+                tip: "Stand up, stretch, and let your eyes focus far away.",
+                isLongBreak: true,
+                onSkip: {},
+                onSnooze: {},
+                cardSize: cardSize
+            )
+
+            let states: [(name: String, model: OverlayModel)] = [
+                ("resting", resting),
+                ("snooze-used", restingExhausted),
+                ("strict", strict),
+                ("completed", completed),
+                ("long", longBreak),
+            ]
+            for state in states {
+                let view = BreakOverlayView(model: state.model).environment(\.colorScheme, .dark)
+                save(
+                    view,
+                    size: panelSize,
+                    to: dir.appendingPathComponent("overlay-\(sizeName)-\(state.name).png")
+                )
+                // Keep the standard renders' historical filenames used by the docs.
+                if cardSize == .standard {
+                    save(
+                        view,
+                        size: panelSize,
+                        to: dir.appendingPathComponent("overlay-\(state.name).png")
+                    )
+                }
+            }
+        }
+        // Full screen — dim: a 1280×800 mock desktop with the dim layer and centered card.
+        let dimResting = OverlayModel(
+            total: 20,
+            startedAt: Date(),
+            isStrict: false,
+            snoozeAvailable: true,
+            snoozeLabel: "2 min",
+            tip: "Find something far away and let your focus soften.",
+            onSkip: {},
+            onSnooze: {},
+            cardSize: .fullScreenDim
+        )
+        let dimStage = ZStack {
+            ZStack {
+                LinearGradient(
+                    colors: [
+                        Color(red: 0.16, green: 0.34, blue: 0.46),
+                        Color(red: 0.34, green: 0.22, blue: 0.42),
+                    ],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(Color.white.opacity(0.78))
+                    .frame(width: 760, height: 480)
+                    .offset(x: -200, y: -60)
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(Color.white.opacity(0.55))
+                    .frame(width: 520, height: 360)
+                    .offset(x: 320, y: 140)
+            }
+            DimBackdropView()
+            BreakOverlayView(model: dimResting)
+        }
+        .frame(width: 1280, height: 800)
+        save(
+            dimStage.environment(\.colorScheme, .dark),
+            size: NSSize(width: 1280, height: 800),
+            to: dir.appendingPathComponent("overlay-full-dim.png"),
+            scale: 1
+        )
+
+        // Full screen — takeover: full-bleed gradient on a 1280×800 display and a 1280×720
+        // short-display long-break check.
+        let takeoverResting = OverlayModel(
+            total: 20,
+            startedAt: Date(),
+            isStrict: false,
+            snoozeAvailable: true,
+            snoozeLabel: "2 min",
+            tip: "Find something far away and let your focus soften.",
+            onSkip: {},
+            onSnooze: {},
+            cardSize: .fullScreenTakeover
+        )
+        save(
+            BreakOverlayView(model: takeoverResting).environment(\.colorScheme, .dark),
+            size: NSSize(width: 1280, height: 800),
+            to: dir.appendingPathComponent("overlay-full-takeover.png"),
+            scale: 1
+        )
+        let takeoverLong = OverlayModel(
+            total: 300,
+            startedAt: Date(),
+            isStrict: true,
+            snoozeAvailable: true,
+            snoozeLabel: "2 min",
+            tip: "Stand up, stretch, and let your eyes focus far away.",
+            isLongBreak: true,
+            onSkip: {},
+            onSnooze: {},
+            cardSize: .fullScreenTakeover
+        )
+        save(
+            BreakOverlayView(model: takeoverLong).environment(\.colorScheme, .dark),
+            size: NSSize(width: 1280, height: 720),
+            to: dir.appendingPathComponent("overlay-full-takeover-720-long.png"),
+            scale: 1
+        )
+
         save(HeadsUpPillView(model: pill).environment(\.colorScheme, .dark),
              size: NSSize(width: 430, height: 62),
              to: dir.appendingPathComponent("pill.png"))
-        save(WelcomeView(onTakeBreak: {}, onDismiss: {}).environment(\.colorScheme, .dark),
-             size: NSSize(width: 420, height: 244),
+        save(WelcomeView(restSeconds: 20, onTakeBreak: {}, onDismiss: {}).environment(\.colorScheme, .dark),
+             size: WelcomeView.panelSize,
              to: dir.appendingPathComponent("welcome.png"))
 
         // Live NSHostingView snapshots (ImageRenderer cannot draw native controls like
@@ -346,11 +456,87 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
 
+    /// Deterministic frames for the README/site demo loop: a heads-up pill, each second of a
+    /// 20 s rest card, and the completed card. `scripts/make-demo-gif.sh` assembles them.
     @MainActor
-    private func save<Content: View>(_ view: Content, size: NSSize, to url: URL) {
+    private func renderDemoFrames(to directory: String) {
+        let dir = URL(fileURLWithPath: directory, isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+
+        let now = Date()
+        let pill = HeadsUpModel(
+            seconds: 10,
+            snoozeAvailable: true,
+            snoozeLabel: "2 min",
+            restSeconds: 20,
+            onStartNow: {},
+            onSnooze: {}
+        )
+        let canvasSize = NSSize(width: 640, height: 466)
+        save(
+            demoCanvas(HeadsUpPillView(model: pill), scale: 600.0 / 430.0),
+            size: canvasSize,
+            to: dir.appendingPathComponent("pill.png")
+        )
+
+        let total: TimeInterval = 20
+        for remaining in (1...Int(total)).reversed() {
+            let model = OverlayModel(
+                total: total,
+                startedAt: now.addingTimeInterval(-(total - TimeInterval(remaining))),
+                isStrict: false,
+                snoozeAvailable: true,
+                snoozeLabel: "2 min",
+                tip: "Find something far away and let your focus soften.",
+                onSkip: {},
+                onSnooze: {}
+            )
+            save(
+                demoCanvas(BreakOverlayView(model: model), scale: 600.0 / 440.0),
+                size: canvasSize,
+                to: dir.appendingPathComponent(String(format: "rest-%02d.png", remaining))
+            )
+        }
+
+        let completed = OverlayModel(
+            total: total,
+            startedAt: now.addingTimeInterval(-total),
+            isStrict: false,
+            snoozeAvailable: true,
+            snoozeLabel: "2 min",
+            tip: "",
+            onSkip: {},
+            onSnooze: {}
+        )
+        completed.mode = .completed
+        save(
+            demoCanvas(BreakOverlayView(model: completed), scale: 600.0 / 440.0),
+            size: canvasSize,
+            to: dir.appendingPathComponent("completed.png")
+        )
+    }
+
+    /// Fixed 640×466 dark stage shared by every demo frame so the assembled GIF has one size.
+    private func demoCanvas<Content: View>(_ content: Content, scale: CGFloat) -> some View {
+        ZStack {
+            Color(red: 0.047, green: 0.071, blue: 0.078)
+            content
+                .environment(\.colorScheme, .dark)
+                .scaleEffect(scale)
+        }
+        .frame(width: 640, height: 466)
+    }
+
+    @MainActor
+    private func save<Content: View>(
+        _ view: Content,
+        size: NSSize,
+        to url: URL,
+        scale: CGFloat = 2
+    ) {
         let renderer = ImageRenderer(content: view)
         renderer.proposedSize = ProposedViewSize(width: size.width, height: size.height)
-        renderer.scale = 2
+        renderer.scale = scale
         guard let cgImage = renderer.cgImage else { return }
         let rep = NSBitmapImageRep(cgImage: cgImage)
         guard let data = rep.representation(using: .png, properties: [:]) else { return }
@@ -387,6 +573,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 isStrict: false,
                 snoozeAvailable: true,
                 snoozeLabel: snoozeLabel,
+                cardSize: self.settings.breakCardSize,
                 onSkip: {},
                 onSnooze: {}
             )
@@ -560,6 +747,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             snoozeAvailable: engine.isSnoozeAvailable,
             snoozeLabel: snoozeLabel,
             isLongBreak: engine.currentBreakIsLong,
+            cardSize: settings.breakCardSize,
             onSkip: { [weak self] in self?.skipBreak() },
             onSnooze: { [weak self] in self?.snoozeBreak() }
         )
@@ -617,6 +805,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         lastStatusSymbol = ""
         updateStatusItem(now: Date(), paused: pausedUntil != nil)
         refreshMenuIfNeeded()
+    }
+
+    @objc private func openReleasesAction() {
+        NSWorkspace.shared.open(AppInfo.releasesURL)
     }
 
     @objc private func openSettings() {
@@ -738,8 +930,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func selectAlertSound(_ sender: NSMenuItem) {
         guard let raw = sender.representedObject as? String,
               let sound = AlertSound(rawValue: raw) else { return }
-        settings.alertSound = sound
-        settings.soundEnabled = true
+        settings.selectAlertSound(sound)
         lastChimeAt = Date()
         soundPlayer.play(sound, volume: settings.soundVolume)
         notifySettingsChanged()
@@ -1191,6 +1382,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         menu.addItem(.separator())
         menu.addItem(disabledItem(stats.summary))
+
+        let releasesItem = NSMenuItem(
+            title: "View Releases on GitHub…",
+            action: #selector(openReleasesAction),
+            keyEquivalent: ""
+        )
+        releasesItem.target = self
+        menu.addItem(releasesItem)
 
         let settingsItem = NSMenuItem(
             title: "Settings…",

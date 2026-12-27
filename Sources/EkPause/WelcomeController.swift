@@ -2,8 +2,11 @@ import AppKit
 import SwiftUI
 
 struct WelcomeView: View {
+    let restSeconds: Int
     let onTakeBreak: () -> Void
     let onDismiss: () -> Void
+
+    static let panelSize = NSSize(width: 420, height: 310)
 
     private let mint = Color(red: 0.55, green: 0.91, blue: 0.80)
     private let cream = Color(red: 0.96, green: 0.95, blue: 0.91)
@@ -30,14 +33,19 @@ struct WelcomeView: View {
                 Spacer(minLength: 0)
             }
 
-            Text("Every 20 minutes of screen time, a small card asks you to look 20 feet away for 20 seconds. It holds during mic/camera calls and when fullscreen video or a presentation is playing. Sounds, timings and long breaks live in Settings. Sharing a screen without a call? Pause from the eye menu first.")
-                .font(.system(size: 12.5, weight: .regular, design: .rounded))
-                .foregroundStyle(cream.opacity(0.78))
-                .lineSpacing(3)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 14)
+            VStack(alignment: .leading, spacing: 6) {
+                welcomeLine("Every 20 minutes of screen time, a nudge appears 10 seconds before your break.")
+                welcomeLine("Then look 20 feet away for 20 seconds — the card counts down for you.")
+                welcomeLine("It holds during calls and full-screen video or presentations.")
+            }
+            .padding(.top, 14)
 
-            Spacer(minLength: 8)
+            Text("No permissions. No account. No network.")
+                .font(.system(size: 12.5, weight: .semibold, design: .rounded))
+                .foregroundStyle(mint)
+                .padding(.top, 12)
+
+            Spacer(minLength: 10)
 
             HStack(spacing: 10) {
                 Spacer(minLength: 0)
@@ -52,7 +60,7 @@ struct WelcomeView: View {
                 .buttonStyle(.plain)
 
                 Button(action: onTakeBreak) {
-                    Text("Take a 20s break")
+                    Text("Try a \(restSeconds)s break")
                         .font(.system(size: 13, weight: .semibold, design: .rounded))
                         .foregroundStyle(Color(red: 0.04, green: 0.12, blue: 0.12))
                         .padding(.horizontal, 16)
@@ -63,7 +71,7 @@ struct WelcomeView: View {
             }
         }
         .padding(22)
-        .frame(width: 420, height: 244, alignment: .topLeading)
+        .frame(width: Self.panelSize.width, height: Self.panelSize.height, alignment: .topLeading)
         .background(
             RoundedRectangle(cornerRadius: 22, style: .continuous)
                 .fill(
@@ -82,6 +90,20 @@ struct WelcomeView: View {
                 .strokeBorder(Color.white.opacity(0.09), lineWidth: 1)
         )
     }
+
+    private func welcomeLine(_ text: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Circle()
+                .fill(mint.opacity(0.8))
+                .frame(width: 5, height: 5)
+                .offset(y: -1)
+            Text(text)
+                .font(.system(size: 12.5, weight: .regular, design: .rounded))
+                .foregroundStyle(cream.opacity(0.78))
+                .lineSpacing(2)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
 }
 
 final class WelcomeController {
@@ -89,10 +111,14 @@ final class WelcomeController {
 
     var isVisible: Bool { panel != nil }
 
-    func show(onTakeBreak: @escaping () -> Void, onDismiss: @escaping () -> Void) {
+    func show(
+        restSeconds: Int,
+        onTakeBreak: @escaping () -> Void,
+        onDismiss: @escaping () -> Void
+    ) {
         hide()
         guard let screen = PanelSupport.activeScreen() else { return }
-        let size = NSSize(width: 420, height: 244)
+        let size = WelcomeView.panelSize
         let panel = FloatingPanel(
             contentRect: NSRect(origin: .zero, size: size),
             styleMask: [.borderless, .nonactivatingPanel],
@@ -113,12 +139,16 @@ final class WelcomeController {
         panel.level = .screenSaver
 
         let hosting = FirstMouseHostingView(
-            rootView: WelcomeView(onTakeBreak: onTakeBreak, onDismiss: onDismiss)
-                .environment(\.colorScheme, .dark)
+            rootView: WelcomeView(
+                restSeconds: restSeconds,
+                onTakeBreak: onTakeBreak,
+                onDismiss: onDismiss
+            )
+            .environment(\.colorScheme, .dark)
         )
         hosting.frame = NSRect(origin: .zero, size: size)
         panel.contentView = hosting
-        PanelSupport.placeTopRight(panel, width: 420, height: 244, on: screen)
+        PanelSupport.placeTopRight(panel, width: size.width, height: size.height, on: screen)
         self.panel = panel
         panel.orderFrontRegardless()
     }
