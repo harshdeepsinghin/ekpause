@@ -6,8 +6,9 @@ every 20 minutes of active screen time, look 20 feet away for 20 seconds.
 
 ## Design principles
 
-- **Noticeable, not disruptive:** a short heads-up pill and a mid-size, non-modal rest card work
-  better than full-screen takeovers or reflexive notification spam.
+- **Noticeable, not disruptive:** a short heads-up pill and a mid-size, non-modal rest card stay
+  the default and work better than reflexive notification spam. Opt-in full-screen modes exist as
+  explicit user choices in Settings → Breaks (see below).
 - **Count real screen time:** reading and watching are still screen time. Only genuine time away,
   lock, or sleep should reset the cycle.
 - **Be context-aware:** hold reminders during calls, recordings, presentations, and fullscreen
@@ -27,7 +28,10 @@ every 20 minutes of active screen time, look 20 feet away for 20 seconds.
   counts as a natural break and resets the cycle with a visible "Reset" notice.
 - 10 s heads-up pill before each break: Start now / Snooze; pill sits at screenSaver level.
 - Break fires as a 440×320 non-modal panel on the active screen with a 20 s ring, a far-focus tip,
-  and a compliment when done. It never covers the whole screen.
+  and a compliment when done. It never covers the whole screen by default; Compact, Large,
+  **Full screen — dim** (click-through dim backdrop behind a larger card), and **Full screen —
+  takeover** (full-bleed on the active display, intentionally holding clicks and keyboard until
+  the break ends; Cmd+Tab still switches apps) are opt-in choices in Settings → Breaks.
 - Every 4th cycle is a 5-minute long break (configurable/off), with its own card copy.
 - Esc skips once the card has focus (click first, 1.5 s grace). Snooze is once per cycle,
   configurable 2/5/10 min. Strict mode is opt-in in the menu, off by default.
@@ -96,3 +100,21 @@ Blink tracking, camera gaze estimation, cloud sync, iOS app, multi-user profiles
   capabilities, no helpers/launch agents; call/fullscreen suppression on and Open at Login off by
   default. App Sandbox is not enabled because it blocks CoreMediaIO camera-running detection; this
   tradeoff is documented in `PRIVACY.md`.
+
+## Customization pass: keyboard sound picker and break card sizes
+- Sounds: Settings → Sounds uses a native keyboard-focusable list (auto-focused when the tab
+  opens) without a blue focus-ring outline. ↑/↓ moves the highlight and previews after a ~200 ms
+  settle, Space replays the highlighted sound immediately, and Return/Enter or a click commits the
+  choice (persisting it and turning sounds on). Previews never save; the previously committed sound
+  keeps a small **Previous** tag. The bottom “Test <Sound>” button was removed in favor of per-row
+  play buttons and the menu’s **Test sound**. Core selection/highlight logic lives in
+  `EkPauseCore/SoundPicker.swift` with unit tests.
+- Break card sizes: Compact (380×276), Standard (default, pixel-identical 440×320), Large (560×408),
+  **Full screen — dim** (click-through `DimPanel` backdrop + 640×460 centered card; Reduce
+  Transparency makes the backdrop opaque, Increase Contrast deepens it), and **Full screen —
+  takeover** (full-bleed gradient sized to the active display with responsive ring/type metrics;
+  activates the app, captures the prior frontmost app and restores focus on hide unless the user
+  Cmd+Tabbed away, and swallows plain keys silently). Both full-screen modes cover the active
+  display for short and long breaks, observe display-parameter changes, and still close on
+  lock/sleep via the existing path. Card size persists under the `breakCardSize` settings key with
+  Standard as the fallback; `BreakCardSize` lives in `EkPauseCore` with tests.

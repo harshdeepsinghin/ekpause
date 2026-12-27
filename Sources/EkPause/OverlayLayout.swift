@@ -19,7 +19,7 @@ struct OverlayLayout {
     let topPadding: CGFloat
     let bottomPadding: CGFloat
 
-    static func forSize(_ size: BreakCardSize) -> OverlayLayout {
+    static func forSize(_ size: BreakCardSize, containerSize: CGSize? = nil) -> OverlayLayout {
         switch size {
         case .compact:
             return OverlayLayout(
@@ -36,6 +36,32 @@ struct OverlayLayout {
                 horizontalPadding: 0,
                 topPadding: 18,
                 bottomPadding: 16
+            )
+        case .fullScreenTakeover:
+            let container = containerSize ?? CGSize(width: 1280, height: 800)
+            let width = max(1, container.width)
+            let height = max(1, container.height)
+            // Responsive clamp so short or narrow displays never clip the takeover content.
+            let scale = min(1.0, max(0.55, min(height / 800.0, width / 1100.0)))
+            let ring = min(260.0, height * 0.30, width * 0.28)
+            let ringFont = (ring * 0.38).rounded()
+            let titleFont = max(26.0, (44.0 * scale).rounded())
+            let subtitleFont = max(12.0, 17.0 * scale)
+            let controlFont = max(12.0, (15.0 * scale).rounded())
+            return OverlayLayout(
+                panelSize: CGSize(width: width, height: height),
+                ringSize: ring,
+                ringLineWidth: max(6.0, (ring * 0.055).rounded()),
+                ringFontSize: ringFont,
+                ringUnitFontSize: (ringFont * 0.36).rounded(),
+                titleFontSize: titleFont,
+                subtitleFontSize: subtitleFont,
+                subtitleWidth: min(max(320.0, width - 160.0), 760.0),
+                subtitleHeight: (subtitleFont * 2.9).rounded(),
+                controlFontSize: controlFont,
+                horizontalPadding: 24,
+                topPadding: 0,
+                bottomPadding: 0
             )
         case .fullScreenDim:
             return OverlayLayout(
@@ -69,7 +95,7 @@ struct OverlayLayout {
                 topPadding: 34,
                 bottomPadding: 30
             )
-        case .standard, .fullScreenTakeover:
+        case .standard:
             return OverlayLayout(
                 panelSize: CGSize(width: 440, height: 320),
                 ringSize: 122,

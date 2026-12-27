@@ -57,7 +57,13 @@ struct BreakOverlayView: View {
 
     var body: some View {
         TimelineView(.periodic(from: model.startedAt, by: 1.0 / 15.0)) { context in
-            card(now: context.date)
+            if model.cardSize == .fullScreenTakeover {
+                GeometryReader { proxy in
+                    takeover(now: context.date, size: proxy.size)
+                }
+            } else {
+                card(now: context.date)
+            }
         }
     }
 
@@ -75,47 +81,51 @@ struct BreakOverlayView: View {
         Int(ceil(remaining(now)))
     }
 
+    private func ringView(now: Date, layout: OverlayLayout) -> some View {
+        ZStack {
+            Circle()
+                .stroke(Color.white.opacity(increaseContrast ? 0.28 : 0.09), lineWidth: layout.ringLineWidth)
+            Circle()
+                .trim(from: 0, to: ringProgress(now))
+                .stroke(
+                    LinearGradient(
+                        colors: [mint, Color(red: 0.45, green: 0.78, blue: 0.95)],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    ),
+                    style: StrokeStyle(lineWidth: layout.ringLineWidth, lineCap: .round)
+                )
+                .rotationEffect(.degrees(-90))
+                .animation(.easeInOut(duration: 0.25), value: ringProgress(now))
+
+            if model.mode == .completed {
+                Image(systemName: "checkmark")
+                    .font(.system(size: layout.checkmarkFontSize, weight: .semibold, design: .rounded))
+                    .foregroundStyle(mint)
+                    .transition(.scale(scale: 0.7).combined(with: .opacity))
+            } else {
+                HStack(alignment: .firstTextBaseline, spacing: 2) {
+                    Text("\(secondsLeft(now))")
+                        .font(.system(size: layout.ringFontSize, weight: .medium, design: .rounded))
+                        .monospacedDigit()
+                    Text("s")
+                        .font(.system(size: layout.ringUnitFontSize, weight: .medium, design: .rounded))
+                        .opacity(0.55)
+                }
+                .foregroundStyle(cream)
+            }
+        }
+        .frame(width: layout.ringSize, height: layout.ringSize)
+    }
+
     private func card(now: Date) -> some View {
         let layout = OverlayLayout.forSize(model.cardSize)
         return ZStack {
             background(layout: layout)
 
             VStack(spacing: 0) {
-                ZStack {
-                    Circle()
-                        .stroke(Color.white.opacity(0.09), lineWidth: layout.ringLineWidth)
-                    Circle()
-                        .trim(from: 0, to: ringProgress(now))
-                        .stroke(
-                            LinearGradient(
-                                colors: [mint, Color(red: 0.45, green: 0.78, blue: 0.95)],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            ),
-                            style: StrokeStyle(lineWidth: layout.ringLineWidth, lineCap: .round)
-                        )
-                        .rotationEffect(.degrees(-90))
-                        .animation(.easeInOut(duration: 0.25), value: ringProgress(now))
-
-                    if model.mode == .completed {
-                        Image(systemName: "checkmark")
-                            .font(.system(size: layout.checkmarkFontSize, weight: .semibold, design: .rounded))
-                            .foregroundStyle(mint)
-                            .transition(.scale(scale: 0.7).combined(with: .opacity))
-                    } else {
-                        HStack(alignment: .firstTextBaseline, spacing: 2) {
-                            Text("\(secondsLeft(now))")
-                                .font(.system(size: layout.ringFontSize, weight: .medium, design: .rounded))
-                                .monospacedDigit()
-                            Text("s")
-                                .font(.system(size: layout.ringUnitFontSize, weight: .medium, design: .rounded))
-                                .opacity(0.55)
-                        }
-                        .foregroundStyle(cream)
-                    }
-                }
-                .frame(width: layout.ringSize, height: layout.ringSize)
-                .padding(.top, 2)
+                ringView(now: now, layout: layout)
+                    .padding(.top, 2)
 
                 Text(titleText)
                     .font(.system(
@@ -143,6 +153,66 @@ struct BreakOverlayView: View {
             .padding(.horizontal, layout.horizontalPadding)
         }
         .frame(width: layout.panelSize.width, height: layout.panelSize.height)
+    }
+
+    private func takeover(now: Date, size: CGSize) -> some View {
+        let layout = OverlayLayout.forSize(.fullScreenTakeover, containerSize: size)
+        return ZStack {
+            takeoverBackground(layout: layout)
+
+            VStack(spacing: 0) {
+                ringView(now: now, layout: layout)
+
+                Text(titleText)
+                    .font(.system(
+                        size: model.isLongBreak ? layout.longTitleFontSize : layout.titleFontSize,
+                        weight: .semibold,
+                        design: .rounded
+                    ))
+                    .foregroundStyle(cream)
+                    .padding(.top, layout.titleTopPadding)
+
+                Text(subtitleText)
+                    .font(.system(size: layout.subtitleFontSize, weight: .regular, design: .rounded))
+                    .foregroundStyle(cream.opacity(increaseContrast ? 0.85 : 0.68))
+                    .multilineTextAlignment(.center)
+                    .lineSpacing(3)
+                    .frame(width: layout.subtitleWidth, height: layout.subtitleHeight, alignment: .top)
+                    .padding(.top, max(8, (layout.subtitleFontSize * 0.4).rounded()))
+
+                controls(layout: layout)
+                    .padding(.top, max(24, (layout.ringFontSize * 0.62).rounded()))
+            }
+            .padding(.horizontal, layout.horizontalPadding)
+        }
+        .frame(width: size.width, height: size.height)
+    }
+
+    private func takeoverBackground(layout: OverlayLayout) -> some View {
+        ZStack {
+            LinearGradient(
+                colors: [
+                    Color(red: 0.06, green: 0.14, blue: 0.155),
+                    Color(red: 0.022, green: 0.055, blue: 0.07),
+                ],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+            Circle()
+                .fill(
+                    RadialGradient(
+                        colors: [mint.opacity(increaseContrast ? 0.26 : 0.20), .clear],
+                        center: .center,
+                        startRadius: 0,
+                        endRadius: layout.ringSize * 1.9
+                    )
+                )
+                .frame(width: layout.glowDiameter, height: layout.glowDiameter)
+                .blur(radius: layout.glowBlur)
+                .offset(y: layout.glowOffsetY)
+        }
+        .frame(width: layout.panelSize.width, height: layout.panelSize.height)
+        .clipped()
     }
 
     private var titleText: String {

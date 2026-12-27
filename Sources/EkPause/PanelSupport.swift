@@ -2,9 +2,18 @@ import AppKit
 import SwiftUI
 
 /// Borderless panel that can become key for keyboard interaction while staying non-activating.
-final class FloatingPanel: NSPanel {
+class FloatingPanel: NSPanel {
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
+}
+
+/// Full-screen takeover panel. It becomes key and intentionally swallows plain key presses
+/// silently (Esc is handled first by the controller's local key monitor, and Cmd+Tab stays a
+/// system shortcut) so typing cannot leak to the app behind the break.
+final class TakeoverPanel: FloatingPanel {
+    override func keyDown(with event: NSEvent) {
+        // Silently ignore keys while the takeover break is showing.
+    }
 }
 
 /// Click-through backdrop used behind the centered card in “Full screen — dim” mode.

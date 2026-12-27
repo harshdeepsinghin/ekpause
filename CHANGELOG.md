@@ -20,8 +20,23 @@ All notable changes to EkPause are documented here. The format is based on
   landing page, generated reproducibly by `scripts/make-demo-gif.sh` (dev-only, ffmpeg).
 - Releasing runbook sections for a one-time release-notes refresh, GitHub Pages setup, and a
   notarization-if-funded checklist; README Support section.
+- Keyboard-first sound picker in Settings → Sounds: ↑/↓ moves the highlight and auto-previews after
+  a brief settle, Space replays the highlighted sound, and Return/Enter or a click selects and
+  saves it (also turning sounds on). The previously selected sound keeps a small **Previous** tag,
+  each row has a play button, and the redundant bottom Test button was removed.
+- Break card sizes in Settings → Breaks: Compact, Standard (default, unchanged 440×320), Large,
+  **Full screen — dim** (click-through dim backdrop with a larger centered card on the active
+  display), and **Full screen — takeover** (full-bleed active-display break that holds clicks and
+  keyboard until it ends; Skip/Snooze/Esc still work unless strict mode is on, and Cmd+Tab still
+  switches apps). Both full-screen modes cover long breaks and observe display changes.
+- New settings keys: `previousAlertSound` and `breakCardSize` (unknown values fall back to
+  Standard); the menu and Settings now share the same alert-sound selection commit path.
 
 ### Changed
+
+- Settings → Sounds focuses the sound list when the tab opens so keyboard navigation works
+  immediately, with no blue focus-ring outline; previews never commit, and selecting a sound from
+  the menu or Settings consistently records the previous choice.
 
 - `scripts/install.sh` hardened: checks macOS 13+ and Xcode Command Line Tools, supports
   `INSTALL_DIR` / `--no-launch`, replaces an existing install without leaving duplicate copies,

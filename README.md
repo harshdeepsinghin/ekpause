@@ -64,9 +64,10 @@ your Mac.
 - **Heads-up pill, then a calm rest card** — a 10-second pill at the top-right of your active
   display with **Now** and **Snooze**. The break is a non-modal 440×320 card with a countdown ring,
   a far-focus tip, and a compliment when done. It never activates the app or steals typing focus.
-- **Break card sizes** — Compact, Standard (default, 440×320), Large, and opt-in
-  **Full screen — dim**, which dims the active display behind a larger centered card while clicks
-  outside the card still reach your app.
+- **Break card sizes** — Compact, Standard (default, 440×320), Large, and two opt-in full-screen
+  modes for the active display: **Full screen — dim** (click-through dim backdrop behind a larger
+  centered card) and **Full screen — takeover** (full-bleed, holds clicks and keyboard until the
+  break ends; Skip/Snooze/Esc still work unless strict mode is on, and Cmd+Tab still switches apps).
 - **Quiet when it should be** — holds breaks while the microphone or camera is in use, or while a
   presentation, video, call app, or audio-playing fullscreen browser is active. A held break shows
   a fresh heads-up as soon as you are free, and **Take a break now** always works.
@@ -91,10 +92,12 @@ your Mac.
 | <img src="docs/screenshots/pill.png" alt="Heads-up pill: Break in 10s, Now and Snooze buttons" width="420"> | <img src="docs/screenshots/welcome.png" alt="Welcome card explaining EkPause" width="420"> |
 | **Rest finished** | **Long break** |
 | <img src="docs/screenshots/overlay-completed.png" alt="Eyes rested card with a check mark" width="420"> | <img src="docs/screenshots/overlay-long.png" alt="Long break card with a step-away tip" width="420"> |
+| **Full screen — takeover** | **Full screen — dim** |
+| <img src="docs/screenshots/overlay-full-takeover.png" alt="Full screen takeover: full-bleed teal gradient with a large countdown ring and centered card content" width="420"> | <img src="docs/screenshots/overlay-full-dim.png" alt="Full screen dim: a dimmed desktop behind a larger centered countdown card" width="420"> |
 
 <p align="center">
   <img src="docs/screenshots/settings-sounds.png" alt="EkPause Settings, Sounds tab, showing alert sound controls and grouped sound list" width="300">
-  <img src="docs/screenshots/settings-breaks.png" alt="EkPause Settings, Breaks tab, showing interval, rest, long break, and behavior controls" width="300">
+  <img src="docs/screenshots/settings-breaks.png" alt="EkPause Settings, Breaks tab, showing interval, rest, long break, full screen takeover warning, and behavior controls" width="300">
   <img src="docs/screenshots/settings-general.png" alt="EkPause Settings, General tab, showing menu bar and startup controls" width="300">
 </p>
 
@@ -115,7 +118,10 @@ your Mac.
 3. **Rest** — a non-modal card counts down the rest (20 seconds by default) with a far-focus tip.
    You can drag it, **Skip**, **Snooze** once per cycle, or click it and press Esc (ignored for the
    first 1.5 seconds). With **Full screen — dim**, the active display is dimmed behind a larger
-   centered card until the break ends, while clicks outside the card still reach your app.
+   centered card until the break ends, while clicks outside the card still reach your app. With
+   **Full screen — takeover**, a full-bleed break covers the active display and holds clicks and
+   keyboard until the break ends (Skip/Snooze and Esc work as usual unless strict mode is on;
+   Cmd+Tab still switches apps). Both full-screen modes also cover long breaks.
 4. **Rested** — the card shows “Eyes rested” for a moment and the selected alert sound chimes
    again to let you know the timer finished.
 
@@ -130,7 +136,8 @@ A skipped or snoozed break is logged as such; only completed rests count as done
   **Quit EkPause** (⌘Q).
 - **Settings → General:** menu-bar countdown, Open at Login, About/version.
 - **Settings → Breaks:** interval, rest duration, snooze, long breaks, break card size (Compact,
-  Standard, Large, Full screen — dim), away reset, strict mode, call and fullscreen suppression.
+  Standard, Large, Full screen — dim, Full screen — takeover, with a warning under the picker for
+  the full-screen modes), away reset, strict mode, call and fullscreen suppression.
 - **Settings → Sounds:** enable sounds, volume, and a keyboard-first 30-sound picker: click a
   row or use ↑/↓ to preview after a brief settle, Space to replay, and ↩/Enter (or click) to
   select. The previously selected sound keeps a small **Previous** tag, and each row has its own
@@ -170,7 +177,7 @@ handling, and local logging.
 | Play a sound | on |
 | Alert sound | Glass |
 | Sound volume | 100% |
-| Break card size | Standard (Compact / Large / Full screen — dim) |
+| Break card size | Standard |
 | Welcome card | shown once |
 
 Settings and daily stats live in the `com.eyepause.app` defaults domain (the app bundle's standard
@@ -215,10 +222,13 @@ for camera-in-use detection; the full rationale and signal-by-signal purpose tab
 - **Menu-bar item in fullscreen spaces:** macOS hides menu-bar extras while you are in another
   app's fullscreen space. Heads-up pills and break cards still appear above fullscreen apps.
 - **Escape only applies after clicking the card:** EkPause never installs a global keyboard grab.
-- **Full screen — dim** dims the active display until the break ends (including long breaks) and
-  may visually cover notification banners; it is click-through, so clicks and typing outside the
-  card still go to the app behind. With Reduce Transparency enabled the backdrop is fully opaque,
-  and Increase Contrast deepens it.
+- **Full-screen modes cover only the active display and include long breaks.** **Full screen —
+  dim** is click-through and may visually cover notification banners; clicks and typing outside
+  the card still go to the app behind. With Reduce Transparency enabled its backdrop is fully
+  opaque, and Increase Contrast deepens both full-screen modes. **Full screen — takeover**
+  intentionally holds clicks and keyboard on the active display until the break ends (Skip/Snooze
+  and Esc work as usual unless strict mode is on; Cmd+Tab still switches apps, and other displays
+  remain usable). Standard remains the default and never covers the whole screen.
 - **Overlay placement** follows the display containing the frontmost app's largest window, falling
   back to the pointer's display. If no display is attached, transient panels are skipped safely.
 - **Audio detection** is per-process on macOS 14.4+ and falls back to default-output-device state on
@@ -229,7 +239,7 @@ for camera-in-use detection; the full rationale and signal-by-signal purpose tab
 ## Development
 
 ```sh
-./scripts/test.sh                  # 107 tests (swift-testing; works with CommandLineTools only)
+./scripts/test.sh                  # 118 tests (swift-testing; works with CommandLineTools only)
 ./scripts/check-privacy.sh         # privacy manifest, permissions, network/telemetry and defaults audit
 ./scripts/build-app.sh             # ad-hoc signed dist/EkPause.app
 UNIVERSAL=1 ./scripts/build-app.sh # universal arm64 + x86_64 build

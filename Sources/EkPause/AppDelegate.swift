@@ -380,6 +380,42 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             to: dir.appendingPathComponent("overlay-fullScreenDim-resting.png")
         )
 
+        // Full screen — takeover: full-bleed gradient on a 1280×800 display and a 1280×720
+        // short-display long-break check.
+        let takeoverResting = OverlayModel(
+            total: 20,
+            startedAt: Date(),
+            isStrict: false,
+            snoozeAvailable: true,
+            snoozeLabel: "2 min",
+            tip: "Find something far away and let your focus soften.",
+            onSkip: {},
+            onSnooze: {},
+            cardSize: .fullScreenTakeover
+        )
+        save(
+            BreakOverlayView(model: takeoverResting).environment(\.colorScheme, .dark),
+            size: NSSize(width: 1280, height: 800),
+            to: dir.appendingPathComponent("overlay-full-takeover-resting.png")
+        )
+        let takeoverLong = OverlayModel(
+            total: 300,
+            startedAt: Date(),
+            isStrict: true,
+            snoozeAvailable: true,
+            snoozeLabel: "2 min",
+            tip: "Stand up, stretch, and let your eyes focus far away.",
+            isLongBreak: true,
+            onSkip: {},
+            onSnooze: {},
+            cardSize: .fullScreenTakeover
+        )
+        save(
+            BreakOverlayView(model: takeoverLong).environment(\.colorScheme, .dark),
+            size: NSSize(width: 1280, height: 720),
+            to: dir.appendingPathComponent("overlay-full-takeover-720-long.png")
+        )
+
         save(HeadsUpPillView(model: pill).environment(\.colorScheme, .dark),
              size: NSSize(width: 430, height: 62),
              to: dir.appendingPathComponent("pill.png"))

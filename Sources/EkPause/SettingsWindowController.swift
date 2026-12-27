@@ -276,9 +276,16 @@ struct SettingsView: View {
                 }
 
                 card("Break card") {
-                    pickerRow("Size", subtitle: "Size of the break card on screen.") {
+                    pickerRow(
+                        "Size",
+                        subtitle: "Size of the break card on screen.",
+                        width: 210
+                    ) {
                         Picker("Break card size", selection: model.binding(\.breakCardSize)) {
-                            ForEach([BreakCardSize.compact, .standard, .large, .fullScreenDim], id: \.self) { size in
+                            ForEach(
+                                [BreakCardSize.compact, .standard, .large, .fullScreenDim, .fullScreenTakeover],
+                                id: \.self
+                            ) { size in
                                 Text(cardSizeTitle(size)).tag(size)
                             }
                         }
@@ -435,6 +442,7 @@ struct SettingsView: View {
     private func pickerRow<Control: View>(
         _ title: String,
         subtitle: String? = nil,
+        width: CGFloat = 180,
         @ViewBuilder control: () -> Control
     ) -> some View {
         HStack(alignment: .center, spacing: 12) {
@@ -452,7 +460,7 @@ struct SettingsView: View {
             control()
                 .labelsHidden()
                 .pickerStyle(.menu)
-                .frame(width: 180)
+                .frame(width: width)
         }
     }
 
@@ -460,6 +468,8 @@ struct SettingsView: View {
         switch model.settings.breakCardSize {
         case .fullScreenDim:
             return "Covers the active display with a dim backdrop until the break ends (including long breaks). Clicks outside the card still reach your app."
+        case .fullScreenTakeover:
+            return "Full screen — takeover covers the active display and holds clicks and keyboard until the break ends, including long breaks. Skip/Snooze and Esc work as usual unless strict mode is on. Cmd+Tab still switches apps."
         default:
             return nil
         }
